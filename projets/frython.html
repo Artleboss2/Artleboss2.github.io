@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Frython — Python en français · Arthur Godart</title>
+    <meta
+      name="description"
+      content="Frython transpile du Python écrit entièrement en français vers du Python standard : si, tantque, pour, afficher. Licence MIT, installable avec pip."
+    />
+    <meta name="theme-color" content="#f8f7f4" />
+    <link rel="canonical" href="https://artleboss2.github.io/projets/frython.html" />
+    <link rel="alternate" hreflang="fr" href="https://artleboss2.github.io/projets/frython.html" />
+    <link rel="alternate" hreflang="en" href="https://artleboss2.github.io/en/projects/frython.html" />
+    <link rel="alternate" hreflang="x-default" href="https://artleboss2.github.io/projets/frython.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Arthur Godart" />
+    <meta property="og:locale" content="fr_CA" />
+    <meta property="og:title" content="Frython — Python en français, sacré bleu" />
+    <meta
+      property="og:description"
+      content="Un langage qui transpile du Python écrit en français vers du Python standard. Licence MIT, pip install frython."
+    />
+    <meta property="og:url" content="https://artleboss2.github.io/projets/frython.html" />
+    <meta property="og:image" content="https://artleboss2.github.io/assets/img/frython.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" />
+    <link rel="stylesheet" href="/assets/style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Aller au contenu</a>
+
+    <header class="site-head">
+      <div class="bar">
+        <a class="brand" href="/">
+          <span class="mono" aria-hidden="true">AG</span>
+          <span class="brand-name">Arthur Godart</span>
+        </a>
+        <nav class="nav" aria-label="Sections">
+          <a href="/#travaux">Travaux</a>
+          <a href="/#contributions">Contributions</a>
+          <a href="/#explorations">Explorations</a>
+          <a href="/#contact">Contact</a>
+        </nav>
+        <div class="head-end">
+          <a class="lang" href="/en/projects/frython.html" hreflang="en" lang="en" aria-label="Version anglaise">EN</a>
+          <details class="menu">
+            <summary aria-label="Ouvrir le menu"><span class="burger" aria-hidden="true"></span></summary>
+            <nav class="menu-list" aria-label="Sections">
+              <a href="/#travaux">Travaux</a>
+              <a href="/#contributions">Contributions</a>
+              <a href="/#explorations">Explorations</a>
+              <a href="/#contact">Contact</a>
+            </nav>
+          </details>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="wrap case-page">
+      <a class="back" href="/#travaux">← Travaux</a>
+
+      <div class="case-hero">
+        <span class="eyebrow green">Projet 03 — Licence MIT</span>
+        <h1>Frython</h1>
+        <p class="lede">Python en français, sacré bleu.</p>
+      </div>
+
+      <div class="case-shot">
+        <img src="/assets/img/frython.jpg" alt="Visuel abstrait utilisé comme aperçu du projet Frython" width="1248" height="832" />
+      </div>
+
+      <dl class="facts">
+        <div class="fact"><dt>Rôle</dt><dd>Conception et développement</dd></div>
+        <div class="fact"><dt>Version</dt><dd>1.1.3</dd></div>
+        <div class="fact"><dt>Stack</dt><dd>Python 3.8+, pip, pytest</dd></div>
+        <div class="fact"><dt>Liens</dt><dd><a href="https://pypi.org/project/frython" rel="noopener">PyPI ↗</a></dd></div>
+      </dl>
+
+      <div class="prose">
+        <section>
+          <h2>Le problème</h2>
+          <p>
+            Apprendre à programmer, c'est déjà apprendre une syntaxe, une logique et un vocabulaire.
+            Frython enlève une couche : les mots-clés sont en français, le reste de Python ne bouge
+            pas. Le projet part d'une blague — il est allé jusqu'au bout.
+          </p>
+        </section>
+
+        <section>
+          <h2>Mon rôle</h2>
+          <p>
+            J'ai écrit Frython seul : le transpileur, la suite de tests, le paquet publié sur PyPI et
+            les dix traductions du README. Rien n'est repris d'un autre projet.
+          </p>
+        </section>
+
+        <section>
+          <h2>Décisions techniques</h2>
+          <ul class="bullets">
+            <li>
+              <strong>Transpiler, pas interpréter.</strong> Le code français devient du Python
+              standard avant exécution : l'écosystème, les erreurs et les outils restent ceux de
+              Python.
+            </li>
+            <li>
+              <strong>Les mots-clés, pas la grammaire.</strong> <code>si</code>,
+              <code>tantque</code>, <code>pour</code>, <code>afficher</code> remplacent leurs
+              équivalents anglais ; l'indentation et les expressions restent identiques, donc un
+              fichier lisible reste un fichier Python.
+            </li>
+            <li>
+              <strong>Un vrai paquet.</strong> <code>pip install frython</code>, une commande
+              <code>python -m frython</code>, des tests, une licence MIT. Une blague qui s'installe
+              proprement.
+            </li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Résultat</h2>
+          <ul class="bullets">
+            <li>Publié sur PyPI sous le nom <code>frython</code>, version 1.1.3.</li>
+            <li>Une centaine de commits, suite de tests fournie dans le dépôt.</li>
+            <li>README traduit en dix langues, du français au coréen.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Limites connues</h2>
+          <ul class="bullets">
+            <li>Projet humoristique : ce n'est pas un langage complet, seulement une couche de vocabulaire.</li>
+            <li>Les messages d'erreur de Python restent en anglais et pointent le code transpilé.</li>
+            <li>La traduction se fait mot à mot ; une variable qui s'appelle comme un mot-clé reste un piège.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Liens</h2>
+          <div class="case-foot">
+            <a class="btn btn-dark" href="https://github.com/Artleboss2/frython" rel="noopener">Code source</a>
+            <a class="btn btn-ghost" href="https://pypi.org/project/frython" rel="noopener">PyPI</a>
+          </div>
+        </section>
+      </div>
+
+      <div class="next">
+        <div>
+          <span class="label">Retour au début</span>
+          <strong>Glyphi — consommation d'IA</strong>
+        </div>
+        <a href="/projets/glyphi.html">Voir <span aria-hidden="true">→</span></a>
+      </div>
+    </main>
+
+    <footer class="foot" style="margin-top: clamp(3rem, 6vw, 5rem)">
+      <div class="wrap">
+        <div class="foot-bottom" style="margin-top: 0; border-top: 0; padding-top: 0">
+          <span>© 2026 Arthur Godart</span>
+          <a href="/">Retour à l'accueil</a>
+        </div>
+      </div>
+    </footer>
+
+    <div class="cursor-ring" aria-hidden="true"></div>
+    <div class="cursor-dot" aria-hidden="true"></div>
+    <script src="/assets/cursor.js" defer></script>
+  </body>
+</html>
