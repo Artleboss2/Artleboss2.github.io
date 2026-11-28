@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Glyphi — tableau de bord local de consommation d'IA · Arthur Godart</title>
+    <meta
+      name="description"
+      content="Glyphi rassemble les jetons, limites et coûts des outils de codage IA installés sur l'ordinateur. Moteur Rust depuis la 0.6.0 : 155 Mo de mémoire privée, 9,4 Mo installés."
+    />
+    <meta name="theme-color" content="#f8f7f4" />
+    <link rel="canonical" href="https://artleboss2.github.io/projets/glyphi.html" />
+    <link rel="alternate" hreflang="fr" href="https://artleboss2.github.io/projets/glyphi.html" />
+    <link rel="alternate" hreflang="en" href="https://artleboss2.github.io/en/projects/glyphi.html" />
+    <link rel="alternate" hreflang="x-default" href="https://artleboss2.github.io/projets/glyphi.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Arthur Godart" />
+    <meta property="og:locale" content="fr_CA" />
+    <meta property="og:title" content="Glyphi — tableau de bord local de consommation d'IA" />
+    <meta
+      property="og:description"
+      content="Jetons, limites et coûts de tous les outils de codage IA, lus sur votre ordinateur. 155 Mo de mémoire privée, 9,4 Mo installés."
+    />
+    <meta property="og:url" content="https://artleboss2.github.io/projets/glyphi.html" />
+    <meta property="og:image" content="https://artleboss2.github.io/assets/img/glyphi.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" />
+    <link rel="stylesheet" href="/assets/style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Aller au contenu</a>
+
+    <header class="site-head">
+      <div class="bar">
+        <a class="brand" href="/">
+          <span class="mono" aria-hidden="true">AG</span>
+          <span class="brand-name">Arthur Godart</span>
+        </a>
+        <nav class="nav" aria-label="Sections">
+          <a href="/#travaux">Travaux</a>
+          <a href="/#contributions">Contributions</a>
+          <a href="/#explorations">Explorations</a>
+          <a href="/#contact">Contact</a>
+        </nav>
+        <div class="head-end">
+          <a class="lang" href="/en/projects/glyphi.html" hreflang="en" lang="en" aria-label="Version anglaise">EN</a>
+          <details class="menu">
+            <summary aria-label="Ouvrir le menu"><span class="burger" aria-hidden="true"></span></summary>
+            <nav class="menu-list" aria-label="Sections">
+              <a href="/#travaux">Travaux</a>
+              <a href="/#contributions">Contributions</a>
+              <a href="/#explorations">Explorations</a>
+              <a href="/#contact">Contact</a>
+            </nav>
+          </details>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="wrap case-page">
+      <a class="back" href="/#travaux">← Travaux</a>
+
+      <div class="case-hero">
+        <span class="eyebrow">Projet 01 — Application de bureau</span>
+        <h1>Glyphi</h1>
+        <p class="lede">Votre consommation d'outils d'IA, pesée sur une seule balance.</p>
+      </div>
+
+      <div class="case-shot">
+        <img src="/assets/img/glyphi.jpg" alt="Visuel abstrait utilisé comme aperçu du projet Glyphi" width="1248" height="832" />
+      </div>
+
+      <dl class="facts">
+        <div class="fact"><dt>Rôle</dt><dd>Conception et développement</dd></div>
+        <div class="fact"><dt>Année</dt><dd>2026</dd></div>
+        <div class="fact"><dt>Stack</dt><dd>TypeScript, Rust, WebView2</dd></div>
+        <div class="fact"><dt>Liens</dt><dd><a href="https://github.com/Artleboss2/Glyphi" rel="noopener">Dépôt ↗</a></dd></div>
+      </dl>
+
+      <div class="prose">
+        <section>
+          <h2>Le problème</h2>
+          <p>
+            Un développeur qui code avec l'IA utilise rarement un seul outil. Claude Code écrit son
+            historique de sessions dans un dossier, Cline et Roo Code gardent les leurs dans
+            l'extension, Codex dans un autre encore. Pour savoir ce qu'on a dépensé ce mois-ci, il
+            faut ouvrir cinq dossiers ou cinq tableaux de bord, et additionner à la main.
+          </p>
+          <p>
+            Glyphi fait cette addition une fois, à partir des fichiers que ces outils écrivent déjà
+            sur le disque.
+          </p>
+        </section>
+
+        <section>
+          <h2>Mon rôle</h2>
+          <p>
+            J'ai conçu et développé Glyphi. Le projet <strong>dérive d'UsageAtlas</strong>, publié
+            sous licence MIT par SRX9 : une partie de l'architecture et de l'interface vient de là,
+            et ce crédit doit rester visible. Ce que j'ai ajouté : le moteur Rust, les lecteurs de
+            fournisseurs supplémentaires, le répertoire de plus de 300 outils et la fenêtre réduite.
+          </p>
+        </section>
+
+        <section>
+          <h2>Décisions techniques</h2>
+          <ul class="bullets">
+            <li>
+              <strong>Local d'abord.</strong> Le moteur lit les fichiers sur la machine et n'émet
+              aucune requête réseau pendant un scan. Pas de compte, pas de certificat à installer,
+              pas de proxy : un outil est compté parce que son historique est là.
+            </li>
+            <li>
+              <strong>Moteur Rust à partir de la 0.6.0.</strong> La coquille native remplace Electron
+              et son navigateur embarqué par la WebView que le système fournit déjà (WebView2 sur
+              Windows, WKWebView sur macOS, WebKitGTK sur Linux). C'est ce changement qui fait tomber
+              l'empreinte.
+            </li>
+            <li>
+              <strong>Découverte explicite.</strong> Un scan propose les outils qu'il reconnaît ;
+              l'utilisateur active ceux qu'il veut suivre. Aucun outil n'est surveillé sans un clic.
+            </li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Résultat mesuré</h2>
+          <p>
+            Windows 11, même machine, application au repos sur le tableau de bord pendant 45
+            secondes, médiane de trois relevés sur l'ensemble de l'arborescence de processus.
+          </p>
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col"></th>
+                <th scope="col">Electron 0.5.6</th>
+                <th scope="col">Rust 0.6.0</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Mémoire privée</td><td class="num">329 Mo</td><td class="num">155 Mo</td></tr>
+              <tr><td>Ensemble de travail</td><td class="num">503 Mo</td><td class="num">339 Mo</td></tr>
+              <tr><td>Taille installée</td><td class="num">311 Mo</td><td class="num">9,4 Mo</td></tr>
+            </tbody>
+          </table>
+          <p class="fine">
+            L'ensemble de travail compte les pages partagées une fois par processus et surestime les
+            deux versions ; la mémoire privée est la colonne la plus honnête. macOS et Linux n'ont
+            pas été mesurés.
+          </p>
+        </section>
+
+        <section>
+          <h2>Limites connues</h2>
+          <ul class="bullets">
+            <li>L'installateur Windows n'est pas signé : SmartScreen demande une confirmation.</li>
+            <li>Les versions macOS sont compilées mais pas notariées.</li>
+            <li>Les mesures de mémoire ne couvrent que Windows.</li>
+            <li>Le crédit à UsageAtlas reste à consolider proprement dans le dépôt (fichier NOTICE et README).</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Liens</h2>
+          <div class="case-foot">
+            <a class="btn btn-dark" href="https://github.com/Artleboss2/Glyphi" rel="noopener">Code source</a>
+            <a class="btn btn-ghost" href="https://github.com/Artleboss2/Glyphi/releases/latest" rel="noopener">Télécharger</a>
+          </div>
+        </section>
+      </div>
+
+      <div class="next">
+        <div>
+          <span class="label">Projet suivant</span>
+          <strong>Veyra — Android 9 sur Windows</strong>
+        </div>
+        <a href="/projets/veyra.html">Voir <span aria-hidden="true">→</span></a>
+      </div>
+    </main>
+
+    <footer class="foot" style="margin-top: clamp(3rem, 6vw, 5rem)">
+      <div class="wrap">
+        <div class="foot-bottom" style="margin-top: 0; border-top: 0; padding-top: 0">
+          <span>© 2026 Arthur Godart</span>
+          <a href="/">Retour à l'accueil</a>
+        </div>
+      </div>
+    </footer>
+
+    <div class="cursor-ring" aria-hidden="true"></div>
+    <div class="cursor-dot" aria-hidden="true"></div>
+    <script src="/assets/cursor.js" defer></script>
+  </body>
+</html>
