@@ -1,39 +1,44 @@
-# 🚀 Portfolio - Arthur Godart / Artleboss2
+# artleboss2.github.io
 
-Bienvenue sur le dépôt de mon portfolio personnel. Ce site est une vitrine de mes compétences en développement web, design UI/UX et intégration de solutions modernes.
+Portfolio d'Arthur Godart — [artleboss2.github.io](https://artleboss2.github.io/)
 
-## 🛠️ Projet en vedette : St-Mars E L Inc (Redesign Premium)
+Site statique écrit à la main : HTML, une feuille de style, un fichier JavaScript de 2 Ko pour
+le curseur. Aucun framework, aucune compilation, aucune mesure d'audience.
 
-Actuellement, je travaille sur la refonte numérique de **St-Mars E L Inc**, une entreprise familiale de plomberie et chauffage à Montréal fondée en 1937.
+## Structure
 
-**Objectifs du projet :**
+```
+index.html          accueil, français
+en/index.html       accueil, anglais
+projets/*.html      fiches Glyphi, Veyra, Frython
+en/projects/*.html  les mêmes fiches en anglais
+assets/style.css    jetons de design, mise en page, curseur
+assets/cursor.js    curseur personnalisé + pause du bandeau
+assets/img/         visuels des projets et image de partage
+404.html            page d'erreur (GitHub Pages)
+sitemap.xml         plan du site, versions fr et en
+```
 
-- Créer une expérience utilisateur "Luxe Industriel".
-- Implémenter des animations fluides de "Reverse Scroll".
-- Moderniser l'image de marque tout en respectant l'héritage de 4 générations.
+Les anciens dossiers de démonstration ont été retirés à la refonte de novembre 2026 ; ils restent
+dans l'historique Git.
 
-## 💻 Technologies utilisées
+## Modifier
 
-- **Frontend :** HTML5, CSS3 (Animations avancées), JavaScript (ES6+)
-- **Bibliothèques :** GSAP ou Framer Motion (pour les animations de scroll)
-- **Déploiement :** GitHub Pages
-- **Design :** Figma / JSON Structured Prompts
+Ouvrir `index.html` suffit pour la page d'accueil. Les couleurs, rayons et ombres sont des variables
+CSS en tête de `assets/style.css`, reprises de l'esthétique d'[UsageAtlas](https://usageatlas.com/).
 
-## ⚡ Caractéristiques du Site
+Servir le dossier en local plutôt qu'ouvrir le fichier directement, pour que les chemins absolus
+(`/assets/...`) se résolvent :
 
-- **Scroll Dynamique :** Effets de parallaxe qui se jouent à l'endroit et à l'envers selon le défilement.
-- **Performance :** Optimisation SEO et score Lighthouse élevé.
-- **Adaptabilité :** Design entièrement responsive (Mobile-first).
+```bash
+python -m http.server 8000
+```
 
-## 🚀 Installation & Visualisation
+## Crédits
 
-Pour voir le projet en local :
+Glyphi dérive d'[UsageAtlas](https://github.com/SRX9/UsageAtlas), publié sous licence MIT par SRX9.
+Les visuels des fiches sont des illustrations abstraites, pas des captures d'écran.
 
-1. Clonez le dépôt : `git clone https://github.com/Artleboss2/Artleboss2.github.io.git`
-2. Ouvrez `index.html` dans votre navigateur.
+## Licence
 
-Ou visitez la version live ici : [Artleboss2.github.io](https://artleboss2.github.io/)
-
-## 📄 Licence
-
-Ce projet est sous licence **MIT** - voir le fichier [LICENSE](License.md) pour plus de détails.
+MIT — voir [License.md](License.md).
