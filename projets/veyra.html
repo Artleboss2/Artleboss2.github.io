@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Veyra — émulateur Android léger pour Windows · Arthur Godart</title>
+    <meta
+      name="description"
+      content="Veyra démarre Android 9 sur Windows dans une coquille native de 165 Ko : QEMU, Android-x86 et adb, sans cloud, sans compte, sans droits administrateur."
+    />
+    <meta name="theme-color" content="#f8f7f4" />
+    <link rel="canonical" href="https://artleboss2.github.io/projets/veyra.html" />
+    <link rel="alternate" hreflang="fr" href="https://artleboss2.github.io/projets/veyra.html" />
+    <link rel="alternate" hreflang="en" href="https://artleboss2.github.io/en/projects/veyra.html" />
+    <link rel="alternate" hreflang="x-default" href="https://artleboss2.github.io/projets/veyra.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Arthur Godart" />
+    <meta property="og:locale" content="fr_CA" />
+    <meta property="og:title" content="Veyra — Android 9 sur Windows, dans 165 Ko" />
+    <meta
+      property="og:description"
+      content="Un contrôleur QEMU et Android-x86 avec audit d'APK, sans cloud, sans compte, sans droits administrateur."
+    />
+    <meta property="og:url" content="https://artleboss2.github.io/projets/veyra.html" />
+    <meta property="og:image" content="https://artleboss2.github.io/assets/img/veyra.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" />
+    <link rel="stylesheet" href="/assets/style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Aller au contenu</a>
+
+    <header class="site-head">
+      <div class="bar">
+        <a class="brand" href="/">
+          <span class="mono" aria-hidden="true">AG</span>
+          <span class="brand-name">Arthur Godart</span>
+        </a>
+        <nav class="nav" aria-label="Sections">
+          <a href="/#travaux">Travaux</a>
+          <a href="/#contributions">Contributions</a>
+          <a href="/#explorations">Explorations</a>
+          <a href="/#contact">Contact</a>
+        </nav>
+        <div class="head-end">
+          <a class="lang" href="/en/projects/veyra.html" hreflang="en" lang="en" aria-label="Version anglaise">EN</a>
+          <details class="menu">
+            <summary aria-label="Ouvrir le menu"><span class="burger" aria-hidden="true"></span></summary>
+            <nav class="menu-list" aria-label="Sections">
+              <a href="/#travaux">Travaux</a>
+              <a href="/#contributions">Contributions</a>
+              <a href="/#explorations">Explorations</a>
+              <a href="/#contact">Contact</a>
+            </nav>
+          </details>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="wrap case-page">
+      <a class="back" href="/#travaux">← Travaux</a>
+
+      <div class="case-hero">
+        <span class="eyebrow violet">Projet 02 — Bêta 0.21</span>
+        <h1>Veyra</h1>
+        <p class="lede">Android 9 sur Windows, dans une coquille native de 165 Ko.</p>
+      </div>
+
+      <div class="case-shot">
+        <img src="/assets/img/veyra.jpg" alt="Visuel abstrait utilisé comme aperçu du projet Veyra" width="1248" height="832" />
+      </div>
+
+      <dl class="facts">
+        <div class="fact"><dt>Rôle</dt><dd>Conception et développement</dd></div>
+        <div class="fact"><dt>Version</dt><dd>0.21.0-bêta</dd></div>
+        <div class="fact"><dt>Stack</dt><dd>C#, .NET 4.8, QEMU, adb</dd></div>
+        <div class="fact"><dt>Liens</dt><dd><a href="https://github.com/Artleboss2/Veyra" rel="noopener">Dépôt ↗</a></dd></div>
+      </dl>
+
+      <div class="prose">
+        <section>
+          <h2>Le problème</h2>
+          <p>
+            Les émulateurs Android pour Windows embarquent chacun un navigateur, plusieurs gigas de
+            fichiers et une bonne dizaine de services. Sur un portable de 2015 avec 8 Go de mémoire,
+            l'émulateur coûte plus cher que l'application qu'on voulait tester.
+          </p>
+        </section>
+
+        <section>
+          <h2>Mon rôle</h2>
+          <p>
+            J'ai conçu et développé Veyra seul. Il est dimensionné et testé sur un ThinkPad X250
+            (i5-5300U, 8 Go, HD 5500) : si l'outil tourne là, il tourne ailleurs.
+          </p>
+        </section>
+
+        <section>
+          <h2>Décisions techniques</h2>
+          <ul class="bullets">
+            <li>
+              <strong>Un contrôleur, pas un émulateur.</strong> Veyra ne réimplémente ni hyperviseur
+              ni traduction ARM : il démarre QEMU comme processus enfant et pilote l'invité par adb,
+              sur la boucle locale. Le travail est fait par des composants éprouvés.
+            </li>
+            <li>
+              <strong>Interface native, pas de WebView.</strong> La fenêtre est peinte en GDI+ par
+              <code>Veyra.exe</code>, 165 Ko, .NET Framework 4.8. Pas d'Electron, pas de navigateur,
+              pas de téléchargement de runtime.
+            </li>
+            <li>
+              <strong>Audit avant lancement.</strong> Un APK est examiné — manifeste binaire, table
+              de ressources, en-têtes DEX, ABI, signature — avant qu'une seule instruction ne soit
+              envoyée à la machine.
+            </li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Résultat</h2>
+          <ul class="bullets">
+            <li>Coquille native : <strong>165 Ko</strong>; installateur : <strong>195 Ko</strong>.</li>
+            <li>
+              L'image Android-x86 et QEMU (≈ 1,1 Go) sont téléchargées à l'installation puis
+              vérifiées en SHA-256 avant décompression.
+            </li>
+            <li>Aucun droit administrateur demandé, ni pour installer, ni pour lancer.</li>
+            <li>Téléphone physique toujours utilisable par adb, si l'on préfère.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Limites connues</h2>
+          <ul class="bullets">
+            <li>Bêta : l'interface et les chemins de lancement bougent encore.</li>
+            <li>Les APK ARM ne fonctionnent pas — la traduction ARM est prévue, pas livrée.</li>
+            <li>Android 9 (x86_64) seulement, Windows seulement.</li>
+            <li>Le projet est un contrôleur : la stabilité de l'invité dépend de QEMU et d'Android-x86.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Liens</h2>
+          <div class="case-foot">
+            <a class="btn btn-dark" href="https://github.com/Artleboss2/Veyra" rel="noopener">Code source</a>
+            <a class="btn btn-ghost" href="https://github.com/Artleboss2/Veyra/releases/tag/Beta-0.21" rel="noopener">Télécharger la bêta</a>
+          </div>
+        </section>
+      </div>
+
+      <div class="next">
+        <div>
+          <span class="label">Projet suivant</span>
+          <strong>Frython — Python en français</strong>
+        </div>
+        <a href="/projets/frython.html">Voir <span aria-hidden="true">→</span></a>
+      </div>
+    </main>
+
+    <footer class="foot" style="margin-top: clamp(3rem, 6vw, 5rem)">
+      <div class="wrap">
+        <div class="foot-bottom" style="margin-top: 0; border-top: 0; padding-top: 0">
+          <span>© 2026 Arthur Godart</span>
+          <a href="/">Retour à l'accueil</a>
+        </div>
+      </div>
+    </footer>
+
+    <div class="cursor-ring" aria-hidden="true"></div>
+    <div class="cursor-dot" aria-hidden="true"></div>
+    <script src="/assets/cursor.js" defer></script>
+  </body>
+</html>
