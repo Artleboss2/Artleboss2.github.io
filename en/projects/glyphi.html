@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Glyphi — local AI usage dashboard · Arthur Godart</title>
+    <meta
+      name="description"
+      content="Glyphi gathers tokens, limits and costs from every AI coding tool installed on your computer. Rust engine since 0.6.0: 155 MB private memory, 9.4 MB installed."
+    />
+    <meta name="theme-color" content="#f8f7f4" />
+    <link rel="canonical" href="https://artleboss2.github.io/en/projects/glyphi.html" />
+    <link rel="alternate" hreflang="fr" href="https://artleboss2.github.io/projets/glyphi.html" />
+    <link rel="alternate" hreflang="en" href="https://artleboss2.github.io/en/projects/glyphi.html" />
+    <link rel="alternate" hreflang="x-default" href="https://artleboss2.github.io/projets/glyphi.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Arthur Godart" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="Glyphi — local AI usage dashboard" />
+    <meta
+      property="og:description"
+      content="Tokens, limits and costs from every AI coding tool, read on your computer. 155 MB private memory, 9.4 MB installed."
+    />
+    <meta property="og:url" content="https://artleboss2.github.io/en/projects/glyphi.html" />
+    <meta property="og:image" content="https://artleboss2.github.io/assets/img/glyphi.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" />
+    <link rel="stylesheet" href="/assets/style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="site-head">
+      <div class="bar">
+        <a class="brand" href="/en/">
+          <span class="mono" aria-hidden="true">AG</span>
+          <span class="brand-name">Arthur Godart</span>
+        </a>
+        <nav class="nav" aria-label="Sections">
+          <a href="/en/#work">Work</a>
+          <a href="/en/#contributions">Contributions</a>
+          <a href="/en/#explorations">Explorations</a>
+          <a href="/en/#contact">Contact</a>
+        </nav>
+        <div class="head-end">
+          <a class="lang" href="/projets/glyphi.html" hreflang="fr" lang="fr" aria-label="Version française">FR</a>
+          <details class="menu">
+            <summary aria-label="Open menu"><span class="burger" aria-hidden="true"></span></summary>
+            <nav class="menu-list" aria-label="Sections">
+              <a href="/en/#work">Work</a>
+              <a href="/en/#contributions">Contributions</a>
+              <a href="/en/#explorations">Explorations</a>
+              <a href="/en/#contact">Contact</a>
+            </nav>
+          </details>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="wrap case-page">
+      <a class="back" href="/en/#work">← Work</a>
+
+      <div class="case-hero">
+        <span class="eyebrow">Project 01 — Desktop app</span>
+        <h1>Glyphi</h1>
+        <p class="lede">Your AI usage, weighed on a single scale.</p>
+      </div>
+
+      <div class="case-shot">
+        <img src="/assets/img/glyphi.jpg" alt="Abstract artwork used as a preview of the Glyphi project" width="1248" height="832" />
+      </div>
+
+      <dl class="facts">
+        <div class="fact"><dt>Role</dt><dd>Design and development</dd></div>
+        <div class="fact"><dt>Year</dt><dd>2026</dd></div>
+        <div class="fact"><dt>Stack</dt><dd>TypeScript, Rust, WebView2</dd></div>
+        <div class="fact"><dt>Links</dt><dd><a href="https://github.com/Artleboss2/Glyphi" rel="noopener">Repository ↗</a></dd></div>
+      </dl>
+
+      <div class="prose">
+        <section>
+          <h2>The problem</h2>
+          <p>
+            A developer coding with AI rarely uses one tool. Claude Code writes session history in a
+            folder, Cline and Roo Code keep theirs inside the extension, Codex in another place. To
+            know what this month cost, you open five folders or five dashboards and add it up by
+            hand.
+          </p>
+          <p>Glyphi does that addition once, from the files those tools already write to disk.</p>
+        </section>
+
+        <section>
+          <h2>My role</h2>
+          <p>
+            I designed and built Glyphi. The project <strong>derives from UsageAtlas</strong>,
+            published under the MIT licence by SRX9: part of the architecture and interface comes
+            from there, and that credit has to stay visible. What I added: the Rust engine, extra
+            provider readers, the catalogue of over 300 tools and the mini window.
+          </p>
+        </section>
+
+        <section>
+          <h2>Technical decisions</h2>
+          <ul class="bullets">
+            <li>
+              <strong>Local first.</strong> The engine reads files on the machine and makes no
+              network request while it scans. No account, no certificate to install, no proxy: a
+              tool is counted because its own history is on disk.
+            </li>
+            <li>
+              <strong>Rust engine from 0.6.0.</strong> The native shell replaces Electron and its
+              bundled browser with the WebView the system already provides (WebView2 on Windows,
+              WKWebView on macOS, WebKitGTK on Linux). That change is what brings the footprint down.
+            </li>
+            <li>
+              <strong>Explicit discovery.</strong> A scan suggests the tools it recognises; you
+              enable the ones you want tracked. No tool is watched without a click.
+            </li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Measured result</h2>
+          <p>
+            Windows 11, same machine, both builds idle on the dashboard for 45 seconds, median of
+            three samples of the whole process tree.
+          </p>
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col"></th>
+                <th scope="col">Electron 0.5.6</th>
+                <th scope="col">Rust 0.6.0</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Private bytes</td><td class="num">329 MB</td><td class="num">155 MB</td></tr>
+              <tr><td>Working set</td><td class="num">503 MB</td><td class="num">339 MB</td></tr>
+              <tr><td>Installed size</td><td class="num">311 MB</td><td class="num">9.4 MB</td></tr>
+            </tbody>
+          </table>
+          <p class="fine">
+            Working set counts shared pages once per process and overstates both versions; private
+            bytes is the fairer column. macOS and Linux were not measured.
+          </p>
+        </section>
+
+        <section>
+          <h2>Known limits</h2>
+          <ul class="bullets">
+            <li>The Windows installer is not signed: SmartScreen asks for a confirmation.</li>
+            <li>macOS builds are compiled but not notarised.</li>
+            <li>The memory figures cover Windows only.</li>
+            <li>The UsageAtlas credit still needs to be consolidated properly in the repository (NOTICE and README).</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Links</h2>
+          <div class="case-foot">
+            <a class="btn btn-dark" href="https://github.com/Artleboss2/Glyphi" rel="noopener">Source code</a>
+            <a class="btn btn-ghost" href="https://github.com/Artleboss2/Glyphi/releases/latest" rel="noopener">Download</a>
+          </div>
+        </section>
+      </div>
+
+      <div class="next">
+        <div>
+          <span class="label">Next project</span>
+          <strong>Veyra — Android 9 on Windows</strong>
+        </div>
+        <a href="/en/projects/veyra.html">View <span aria-hidden="true">→</span></a>
+      </div>
+    </main>
+
+    <footer class="foot" style="margin-top: clamp(3rem, 6vw, 5rem)">
+      <div class="wrap">
+        <div class="foot-bottom" style="margin-top: 0; border-top: 0; padding-top: 0">
+          <span>© 2026 Arthur Godart</span>
+          <a href="/en/">Back to home</a>
+        </div>
+      </div>
+    </footer>
+
+    <div class="cursor-ring" aria-hidden="true"></div>
+    <div class="cursor-dot" aria-hidden="true"></div>
+    <script src="/assets/cursor.js" defer></script>
+  </body>
+</html>
