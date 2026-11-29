@@ -1,10 +1,9 @@
-/* Curseur personnalisé, carrousel, révélation du portrait et mesures.
+/* Carrousel, révélation du portrait, mesures et pincement de la page.
    Aucune dépendance. Tout s'arrête avec prefers-reduced-motion. */
 
 (function () {
   "use strict";
 
-  var doc = document.documentElement;
   var fine = window.matchMedia("(hover: hover) and (pointer: fine)");
   var still = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -181,141 +180,6 @@
       },
       true
     );
-  }
-
-  /* ------------------- curseur : carte à gratter -------------------- */
-
-  if (fine.matches && !still.matches && document.body) {
-    var scratch = document.createElement("canvas");
-    scratch.className = "scratch";
-    scratch.setAttribute("aria-hidden", "true");
-    document.body.appendChild(scratch);
-
-    var wax = scratch.getContext("2d");
-    var scratchW = window.innerWidth;
-    var scratchH = window.innerHeight;
-    var lastX = 0;
-    var lastY = 0;
-    var travelled = 0;
-    var inked = false;
-    var palette = ["#ff6b35", "#bce0fd", "#1e6091", "#f0f6fc"];
-
-    var sizeScratch = function () {
-      var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      scratchW = window.innerWidth;
-      scratchH = window.innerHeight;
-      var w = Math.max(1, Math.round(scratchW * dpr));
-      var h = Math.max(1, Math.round(scratchH * dpr));
-      if (scratch.width === w && scratch.height === h) return;
-
-      // la griffure déjà faite est recopiée : elle survit au redimensionnement
-      var kept = null;
-      if (scratch.width > 1 && scratch.height > 1) {
-        kept = document.createElement("canvas");
-        kept.width = scratch.width;
-        kept.height = scratch.height;
-        kept.getContext("2d").drawImage(scratch, 0, 0);
-      }
-
-      scratch.width = w;
-      scratch.height = h;
-
-      if (kept) wax.drawImage(kept, 0, 0, w, h);
-      wax.setTransform(dpr, 0, 0, dpr, 0, 0);
-      wax.lineCap = "round";
-      wax.lineJoin = "round";
-    };
-
-    // le trait s'empile sans jamais s'effacer : la trace reste pour la session
-    var scratchTo = function (x, y) {
-      var dx = x - lastX;
-      var dy = y - lastY;
-      var dist = Math.sqrt(dx * dx + dy * dy);
-
-      if (dist > 260) {
-        lastX = x;
-        lastY = y;
-        return;
-      }
-
-      travelled += dist;
-      var tone = palette[Math.floor(travelled / 620) % palette.length];
-
-      wax.globalCompositeOperation = "lighter";
-
-      wax.globalAlpha = 0.075;
-      wax.strokeStyle = tone;
-      wax.lineWidth = 28 + Math.sin(travelled * 0.015) * 6;
-      wax.beginPath();
-      wax.moveTo(lastX, lastY);
-      wax.lineTo(x, y);
-      wax.stroke();
-
-      // le fil clair au centre du sillon
-      wax.globalAlpha = 0.1;
-      wax.strokeStyle = "#f0f6fc";
-      wax.lineWidth = 2;
-      wax.beginPath();
-      wax.moveTo(lastX, lastY);
-      wax.lineTo(x, y);
-      wax.stroke();
-
-      wax.globalAlpha = 0.11;
-      wax.strokeStyle = "#bce0fd";
-      wax.lineWidth = 7;
-      wax.beginPath();
-      wax.moveTo(lastX - 7, lastY + 5);
-      wax.lineTo(x - 7, y + 5);
-      wax.stroke();
-
-      wax.globalAlpha = 0.08;
-      wax.strokeStyle = "#ff6b35";
-      wax.lineWidth = 3;
-      wax.beginPath();
-      wax.moveTo(lastX + 8, lastY - 4);
-      wax.lineTo(x + 8, y - 4);
-      wax.stroke();
-
-      if (dist > 1.2) {
-        wax.globalAlpha = 0.55;
-        for (var f = 0; f < 2; f++) {
-          var around = Math.random() * Math.PI * 2;
-          var reach = 6 + Math.random() * 16;
-          wax.fillStyle = Math.random() > 0.45 ? "#f0f6fc" : "#ff6b35";
-          wax.fillRect(x + Math.cos(around) * reach, y + Math.sin(around) * reach, 1.6, 1.6);
-        }
-      }
-
-      wax.globalAlpha = 1;
-      wax.globalCompositeOperation = "source-over";
-      lastX = x;
-      lastY = y;
-    };
-
-    sizeScratch();
-    window.addEventListener("resize", sizeScratch, { passive: true });
-
-    document.addEventListener(
-      "pointermove",
-      function (event) {
-        if (event.pointerType && event.pointerType !== "mouse" && event.pointerType !== "pen") return;
-
-        if (!inked) {
-          inked = true;
-          lastX = event.clientX;
-          lastY = event.clientY;
-          doc.classList.add("scratch-live");
-          return;
-        }
-
-        scratchTo(event.clientX, event.clientY);
-      },
-      { passive: true }
-    );
-
-    window.addEventListener("blur", function () {
-      inked = false;
-    });
   }
 
   /* --------- portrait : nappe liquide qui révèle l'original ------- */
@@ -527,7 +391,7 @@
     window.addEventListener("resize", readStats, { passive: true });
   }
 
-  /* ------------------ pincement : élastique sur la page -------------- */
+  /* -------- pincement : la page se plie au milieu de la fenêtre ------ */
 
   var pinchMain = document.getElementById("main") || document.querySelector("main");
   var pinchFoot = document.querySelector(".foot");
@@ -539,17 +403,32 @@
     var pinchSqueeze = 0;
     var pinchId = 0;
     var pinchLast = window.scrollY;
+    var PINCH_DEG = 8.5; // inclinaison maximale, en degrés
+    var PINCH_DEPTH = 560; // distance focale, en pixels
 
-    // positions au repos : mesurées hors transformation pour éviter la boucle
+    // position des blocs dans le document : offsetTop ignore les transformations
     var pinchMeasure = function () {
       pinchTops = pinchNodes.map(function (el) {
-        return el.getBoundingClientRect().top + window.scrollY;
+        var y = 0;
+        var node = el;
+        while (node) {
+          y += node.offsetTop;
+          node = node.offsetParent;
+        }
+        return y;
       });
     };
 
     var pinchPaint = function () {
       var on = pinchSqueeze > 0.0015;
-      var tilt = "perspective(340px) rotateX(-" + (pinchSqueeze * 2.6).toFixed(3) + "deg)";
+      // l'axe du pli passe par le milieu EXACT de la fenêtre, pas par le haut
+      var crease = window.scrollY + window.innerHeight / 2;
+      var tilt =
+        "perspective(" +
+        PINCH_DEPTH +
+        "px) rotateX(-" +
+        (pinchSqueeze * PINCH_DEG).toFixed(3) +
+        "deg)";
 
       for (var n = 0; n < pinchNodes.length; n++) {
         var el = pinchNodes[n];
@@ -558,16 +437,16 @@
           el.style.transformOrigin = "";
           continue;
         }
-        // l'axe reste collé au haut de l'écran : le haut garde sa largeur,
-        // le milieu et le bas se resserrent comme une bande élastique
-        el.style.transformOrigin = "50% " + Math.round(window.scrollY - pinchTops[n]) + "px";
+        // l'origine est une coordonnée de page : le contenu et le pied
+        // plient autour du même axe, la feuille reste donc continue
+        el.style.transformOrigin = "50% " + Math.round(crease - pinchTops[n]) + "px";
         el.style.transform = tilt;
       }
     };
 
     var pinchFrame = function () {
       pinchImpulse *= 0.9;
-      pinchSqueeze += (pinchImpulse - pinchSqueeze) * 0.3;
+      pinchSqueeze += (pinchImpulse - pinchSqueeze) * 0.32;
       pinchPaint();
 
       if (pinchSqueeze > 0.0015 || pinchImpulse > 0.0015) {
@@ -579,6 +458,21 @@
         pinchId = 0;
       }
     };
+
+    // filet de sécurité : un onglet caché suspend les images, la page
+    // doit revenir droite au lieu de garder un pli figé
+    var pinchReset = function () {
+      if (pinchId) cancelAnimationFrame(pinchId);
+      pinchId = 0;
+      pinchImpulse = 0;
+      pinchSqueeze = 0;
+      pinchPaint();
+    };
+
+    window.addEventListener("blur", pinchReset);
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) pinchReset();
+    });
 
     pinchMeasure();
     window.addEventListener("load", pinchMeasure);
@@ -594,7 +488,7 @@
       "scroll",
       function () {
         var y = window.scrollY;
-        pinchImpulse = Math.min(1, pinchImpulse + Math.abs(y - pinchLast) / 70);
+        pinchImpulse = Math.min(1, pinchImpulse + Math.abs(y - pinchLast) / 120);
         pinchLast = y;
         if (!pinchId) pinchId = requestAnimationFrame(pinchFrame);
       },
