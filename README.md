@@ -27,11 +27,27 @@ réunies dans la section « Laboratoire » de l'accueil. Ce sont des application
 gardent leur propre mise en page et ne reçoivent que `assets/lab.css`, une capsule discrète qui
 ramène au portfolio.
 
-## Modifier
+## Thème
 
-Ouvrir `index.html` suffit pour la page d'accueil. Les couleurs, rayons et ombres sont des variables
-CSS en tête de `assets/style.css`. La typographie est **Allo** de Josh Puckett, hébergée sur le site
-en un seul fichier variable.
+Le site est en bleu nuit : fond quasi noir (`#050A14`), panneaux `#0B2545`, texte glace `#F0F6FC`,
+accent ciel `#BCE0FD`, bleu océan `#1E6091` pour la structure et corail `#FF6B35` pour les actions.
+Ces cinq teintes sont les seules utilisées ; tout le reste en dérive par transparence.
+
+Les grands titres portent un effet sticker : contour épais (`-webkit-text-stroke`), extrusion solide
+corail (`text-shadow`) et légère rotation. La typographie est **Allo** de Josh Puckett, hébergée sur
+le site en un seul fichier variable.
+
+## Effets
+
+- **Révélation liquide** : dans le hero, un canvas basse résolution dessine un masque de sept gouttes
+  qui ondulent autour du curseur, puis composite la même photo traitée en corail. Rien ne tourne
+  quand le pointeur quitte le portrait ou que la section sort de l'écran.
+- **Pincement au défilement** : les visuels de projet et les cartes se compriment pendant le scroll
+  (`scale`), puis reprennent leur taille dès que le défilement s'arrête.
+- **Carrousel du laboratoire** : cylindre 3D en `transform`, rotation automatique coupée au survol.
+
+Aucune de ces animations ne touche la mise en page : uniquement `transform`, `opacity` et du dessin
+sur canvas. Elles se désactivent toutes avec `prefers-reduced-motion`.
 
 Servir le dossier en local plutôt qu'ouvrir le fichier directement, pour que les chemins absolus
 (`/assets/...`) se résolvent :
@@ -46,9 +62,9 @@ qu'aux anciennes pages, une fois.
 ## Crédits
 
 Glyphi dérive d'[UsageAtlas](https://github.com/SRX9/UsageAtlas), publié sous licence MIT par SRX9.
-Les logos de Glyphi et de Veyra viennent de leurs dépôts respectifs ; la marque de Frython est
-dessinée pour ce site en attendant qu'il ait la sienne. Allo est publié sous SIL Open Font
-License 1.1 — voir `assets/fonts/Allo-OFL.txt`.
+Les logos de Glyphi et de Veyra viennent de leurs dépôts respectifs ; celui de Frython est le fichier
+fourni par Arthur. Le portrait du hero est sa propre photo, tramée. Allo est publié sous SIL Open
+Font License 1.1 — voir `assets/fonts/Allo-OFL.txt`.
 
 ## Licence
 
