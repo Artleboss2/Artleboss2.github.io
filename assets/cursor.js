@@ -324,4 +324,225 @@
   window.addEventListener("blur", function () {
     doc.classList.remove("cursor-live");
   });
+
+  /* --------------------- portrait, révélation liquide --------------- */
+
+  var portrait = document.getElementById("portrait");
+  var liquidCanvas = document.getElementById("portrait-liquid");
+
+  if (portrait && liquidCanvas && liquidCanvas.getContext && fine.matches && !still.matches) {
+    var layer = liquidCanvas.getContext("2d");
+    var maskCanvas = document.createElement("canvas");
+    var maskCtx = maskCanvas.getContext("2d");
+    var photo = new Image();
+    var ready = false;
+    var width = 1;
+    var height = 1;
+    var scale = 1;
+    var clock = 0;
+    var pointerX = 0;
+    var pointerY = 0;
+    var pointed = false;
+    var live = true;
+    var loopId = 0;
+    var drops = [];
+    var i;
+
+    for (i = 0; i < 7; i++) {
+      drops.push({ x: 0, y: 0, r: 0, phase: i * 1.7 });
+    }
+
+    photo.onload = function () {
+      ready = true;
+      paint();
+    };
+    photo.src = "/assets/img/portrait.webp";
+
+    var measure = function () {
+      var box = portrait.getBoundingClientRect();
+      scale = Math.min(1, 520 / Math.max(box.width, 1));
+      width = Math.max(1, Math.round(box.width * scale));
+      height = Math.max(1, Math.round(box.height * scale));
+      liquidCanvas.width = width;
+      liquidCanvas.height = height;
+      maskCanvas.width = width;
+      maskCanvas.height = height;
+    };
+
+    var drop = function (ctx, cx, cy, radius, phase) {
+      ctx.beginPath();
+      for (var step = 0; step <= 28; step++) {
+        var angle = (step / 28) * Math.PI * 2;
+        var wobble =
+          radius *
+          (1 +
+            0.17 * Math.sin(angle * 3 + phase) +
+            0.09 * Math.sin(angle * 5 - phase * 1.4) +
+            0.05 * Math.sin(angle * 8 + phase * 0.7));
+        var px = cx + Math.cos(angle) * wobble;
+        var py = cy + Math.sin(angle) * wobble;
+        if (step === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fillStyle = "#fff";
+      ctx.fill();
+    };
+
+    var paint = function () {
+      maskCtx.clearRect(0, 0, width, height);
+      maskCtx.globalCompositeOperation = "lighter";
+
+      for (var d = 0; d < drops.length; d++) {
+        var b = drops[d];
+        if (b.r > 0.5) drop(maskCtx, b.x, b.y, b.r, b.phase + clock * 1.2);
+      }
+
+      maskCtx.globalCompositeOperation = "source-over";
+      layer.clearRect(0, 0, width, height);
+
+      if (!ready) return;
+
+      var cover = Math.max(width / photo.naturalWidth, height / photo.naturalHeight);
+      var dw = photo.naturalWidth * cover;
+      var dh = photo.naturalHeight * cover;
+
+      layer.save();
+      layer.filter = "grayscale(1) sepia(1) saturate(5.5) hue-rotate(-18deg) brightness(1.35) contrast(1.05)";
+      layer.drawImage(photo, (width - dw) / 2, (height - dh) / 2, dw, dh);
+      layer.restore();
+
+      layer.globalCompositeOperation = "destination-in";
+      layer.filter = "blur(2px)";
+      layer.drawImage(maskCanvas, 0, 0);
+      layer.filter = "none";
+      layer.globalCompositeOperation = "source-over";
+    };
+
+    var settle = function () {
+      for (var d = 0; d < drops.length; d++) {
+        var b = drops[d];
+        b.x += (pointerX - b.x) * 0.16;
+        b.y += (pointerY - b.y) * 0.16;
+      }
+    };
+
+    var run = function () {
+      clock += 0.016;
+      var base = Math.min(width, height) * 0.19;
+      settle();
+
+      for (var d = 0; d < drops.length; d++) {
+        var b = drops[d];
+        var orbit = 40 + 16 * Math.sin(clock * 0.9 + b.phase);
+        var angle = d * ((Math.PI * 2) / drops.length) + clock * 0.55;
+        var targetX = pointerX + Math.cos(angle) * orbit;
+        var targetY = pointerY + Math.sin(angle) * orbit;
+        var targetR = pointed ? base * (0.78 + 0.22 * Math.sin(clock * 1.4 + b.phase)) : 0;
+
+        b.x += (targetX - b.x) * 0.2;
+        b.y += (targetY - b.y) * 0.2;
+        b.r += (targetR - b.r) * 0.16;
+      }
+
+      paint();
+
+      var alive = pointed;
+      for (var k = 0; k < drops.length; k++) if (drops[k].r > 0.6) alive = true;
+
+      loopId = alive && live ? requestAnimationFrame(run) : 0;
+    };
+
+    var start = function () {
+      if (!loopId) loopId = requestAnimationFrame(run);
+    };
+
+    measure();
+
+    portrait.addEventListener(
+      "pointermove",
+      function (event) {
+        var box = portrait.getBoundingClientRect();
+        pointerX = (event.clientX - box.left) * scale;
+        pointerY = (event.clientY - box.top) * scale;
+        pointed = true;
+        start();
+      },
+      { passive: true }
+    );
+
+    portrait.addEventListener("pointerenter", function (event) {
+      var box = portrait.getBoundingClientRect();
+      pointerX = (event.clientX - box.left) * scale;
+      pointerY = (event.clientY - box.top) * scale;
+      pointed = true;
+      start();
+    });
+
+    portrait.addEventListener("pointerleave", function () {
+      pointed = false;
+      start();
+    });
+
+    window.addEventListener(
+      "resize",
+      function () {
+        measure();
+        paint();
+      },
+      { passive: true }
+    );
+
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(
+        function (entries) {
+          live = entries[0].isIntersecting;
+          if (live && pointed) start();
+        },
+        { threshold: 0.1 }
+      ).observe(portrait);
+    } else {
+      live = true;
+    }
+  }
+
+  /* ------------------------- pincement au scroll ------------------- */
+
+  var pinched = document.querySelectorAll(".case-media, .card");
+
+  if (pinched.length && !still.matches) {
+    var pinchAim = 0;
+    var pinchValue = 0;
+    var pinchLast = window.scrollY;
+    var pinchId = 0;
+
+    var pinchLoop = function () {
+      pinchAim *= 0.86;
+      pinchValue += (pinchAim - pinchValue) * 0.28;
+
+      if (pinchValue > 0.004) {
+        var sx = (1 - pinchValue * 0.07).toFixed(3);
+        var sy = (1 - pinchValue * 0.11).toFixed(3);
+        for (var p = 0; p < pinched.length; p++) {
+          pinched[p].style.transform = "scale(" + sx + ", " + sy + ")";
+        }
+        pinchId = requestAnimationFrame(pinchLoop);
+      } else {
+        for (var q = 0; q < pinched.length; q++) pinched[q].style.transform = "";
+        pinchId = 0;
+      }
+    };
+
+    window.addEventListener(
+      "scroll",
+      function () {
+        var y = window.scrollY;
+        var delta = Math.abs(y - pinchLast);
+        pinchLast = y;
+        pinchAim = Math.min(1, pinchAim + delta / 55);
+        if (!pinchId) pinchId = requestAnimationFrame(pinchLoop);
+      },
+      { passive: true }
+    );
+  }
 })();
