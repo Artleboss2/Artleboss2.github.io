@@ -2072,7 +2072,12 @@ code {
 }
 
 .lab-card::after {
-  background: rgba(240, 246, 252, 0.14);
+  background: rgba(240, 246, 252, 0.1);
+}
+
+.lab-card .kicker {
+  color: var(--coral);
+  opacity: 1;
 }
 
 .lab-card:hover {
@@ -2253,5 +2258,167 @@ code {
   .case-media,
   .card {
     will-change: auto;
+  }
+}
+
+/* ==================================================================
+   Passe de sobriété — on garde la palette, on retire le bruit.
+================================================================== */
+
+.sticker {
+  -webkit-text-stroke: 0.038em var(--ocean);
+  text-shadow: 0 0.05em 0 #061428;
+  transform: rotate(-1.2deg);
+  letter-spacing: -0.02em;
+}
+
+.sticker em {
+  color: var(--coral);
+}
+
+.section-head h2 {
+  text-shadow: none;
+}
+
+.hero::before {
+  opacity: 0.55;
+}
+
+.hero-liquid {
+  opacity: 0.5;
+}
+
+.band::before {
+  opacity: 0.7;
+}
+
+.stat .value {
+  letter-spacing: -0.03em;
+}
+
+/* ---------------------------- jauge ------------------------------- */
+
+.gauge {
+  display: block;
+  position: relative;
+  height: 3px;
+  margin-top: 0.85rem;
+  border-radius: 999px;
+  background: rgba(188, 224, 253, 0.14);
+  overflow: hidden;
+}
+
+.gauge i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--ocean), var(--sky));
+  transform-origin: left center;
+}
+
+.stat:nth-child(3) .gauge i {
+  background: linear-gradient(90deg, var(--coral), #ffb08a);
+}
+
+.stat .count {
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------- survols ------------------------------ */
+
+.btn {
+  position: relative;
+  overflow: hidden;
+  border-color: transparent;
+}
+
+.btn-dark {
+  background: var(--ice);
+  color: var(--navy);
+}
+
+.btn-dark:hover {
+  background: var(--coral);
+  color: var(--ice);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px -16px rgba(255, 107, 53, 0.9);
+}
+
+.btn-ghost {
+  border-color: var(--line-strong);
+  color: var(--ice);
+}
+
+.btn-ghost:hover {
+  border-color: var(--coral);
+  color: var(--coral);
+  background: rgba(255, 107, 53, 0.08);
+  transform: translateY(-2px);
+}
+
+.nav a:hover {
+  color: var(--coral);
+  background: rgba(255, 107, 53, 0.1);
+}
+
+.lang:hover {
+  border-color: var(--coral);
+  color: var(--coral);
+}
+
+.mail:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 24px 40px -24px rgba(255, 107, 53, 0.9);
+}
+
+.more:hover {
+  border-color: var(--coral);
+  color: var(--coral);
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255, 107, 53, 0.45);
+  box-shadow: var(--shadow-md), 0 0 0 1px rgba(255, 107, 53, 0.16);
+}
+
+.lab-btn:hover {
+  background: var(--coral);
+  border-color: var(--coral);
+  color: var(--ice);
+  transform: translateY(-2px);
+}
+
+.ticker-pause:hover {
+  border-color: var(--coral);
+  color: var(--coral);
+}
+
+.lab-card:hover {
+  outline: 1px solid var(--coral);
+  outline-offset: -1px;
+}
+
+.lab-controls {
+  position: relative;
+  z-index: 3;
+}
+
+.back:hover {
+  color: var(--coral);
+}
+
+.elsewhere a:hover {
+  color: var(--coral);
+}
+
+.foot-col a:hover {
+  color: var(--coral);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gauge i {
+    transition: none !important;
   }
 }
