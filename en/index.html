@@ -27,11 +27,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://artleboss2.github.io/assets/img/og.jpg" />
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
-    <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap"
-    />
+    <link rel="preload" href="/assets/fonts/allo-variable.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/assets/style.css" />
   </head>
   <body>
@@ -47,6 +43,7 @@
           <a href="#work">Work</a>
           <a href="#contributions">Contributions</a>
           <a href="#explorations">Explorations</a>
+          <a href="#labo">Lab</a>
           <a href="#contact">Contact</a>
         </nav>
         <div class="head-end">
@@ -68,7 +65,8 @@
 
     <main id="main">
       <section class="hero wrap">
-        <span class="badge"><span class="dot" aria-hidden="true"></span>Open to an internship · Montreal</span>
+        <div class="hero-liquid" aria-hidden="true"><i class="blob-1"></i><i class="blob-2"></i><i class="blob-3"></i></div>
+        <span class="badge"><span class="dot" aria-hidden="true"></span>16 years old · Montreal</span>
         <h1>Tools that take up <em>very little room</em>.</h1>
         <p class="lede">
           Arthur Godart, a developer in Montreal. I build desktop applications and developer tools
@@ -129,9 +127,10 @@
 
         <div class="work">
           <article class="case reveal">
-            <a class="case-media" href="/en/projects/glyphi.html" tabindex="-1" aria-hidden="true">
-              <img src="/assets/img/glyphi.jpg" alt="" width="1248" height="832" loading="lazy" />
+            <a class="case-media" href="/en/projects/glyphi.html" aria-label="Glyphi — read the case">
+              <img class="logo" src="/assets/img/glyphi-logo.webp" alt="" width="320" height="320" loading="lazy" />
               <span class="tag-top">Desktop app</span>
+              <span class="wordmark">Glyphi</span>
             </a>
             <div class="case-body">
               <span class="eyebrow">Glyphi</span>
@@ -155,9 +154,10 @@
           </article>
 
           <article class="case reveal">
-            <a class="case-media" href="/en/projects/veyra.html" tabindex="-1" aria-hidden="true">
-              <img src="/assets/img/veyra.jpg" alt="" width="1248" height="832" loading="lazy" />
+            <a class="case-media" href="/en/projects/veyra.html" aria-label="Veyra — read the case">
+              <img class="logo" src="/assets/img/veyra-logo.webp" alt="" width="256" height="256" loading="lazy" />
               <span class="tag-top">Beta 0.21</span>
+              <span class="wordmark">Veyra</span>
             </a>
             <div class="case-body">
               <span class="eyebrow violet">Veyra</span>
@@ -181,9 +181,10 @@
           </article>
 
           <article class="case reveal">
-            <a class="case-media" href="/en/projects/frython.html" tabindex="-1" aria-hidden="true">
-              <img src="/assets/img/frython.jpg" alt="" width="1248" height="832" loading="lazy" />
+            <a class="case-media" href="/en/projects/frython.html" aria-label="Frython — read the case">
+              <img class="logo" src="/assets/img/frython-logo.svg" alt="" width="256" height="256" loading="lazy" />
               <span class="tag-top">MIT licensed</span>
+              <span class="wordmark">Frython</span>
             </a>
             <div class="case-body">
               <span class="eyebrow green">Frython</span>
@@ -281,6 +282,134 @@
         </ul>
       </section>
 
+      <section class="section lab" id="labo">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <span class="eyebrow pink">04 — Lab</span>
+              <h2>The rest of the repository, live.</h2>
+            </div>
+            <p>
+              Seventeen pages written before this portfolio, still online: converters,
+              visualisers, case notes and prototypes. Spin the cylinder.
+            </p>
+          </div>
+
+          <div class="lab-stage" id="lab-stage">
+            <div class="lab-ring" id="lab-ring">
+              <a class="lab-card" style="--i: 0; --tint: #ff2f6d; --fg: #fff" href="/AI/ai.html">
+                <span class="kicker">Application</span>
+                <strong>Nexus AI</strong>
+                <span class="lab-desc">One screen for several model providers.</span>
+                <span class="lab-go">Open →</span>
+              </a>
+              <a class="lab-card" style="--i: 1; --tint: #ffd21e" href="/ASCII/Ascii.html">
+                <span class="kicker">Tool</span>
+                <strong>Photo → ASCII</strong>
+                <span class="lab-desc">A picture turned into characters, settings included.</span>
+                <span class="lab-go">Open →</span>
+              </a>
+              <a class="lab-card" style="--i: 2; --tint: #00dcae" href="/COMMENTS/index.html">
+                <span class="kicker">Tool</span>
+                <strong>GhostCode</strong>
+                <span class="lab-desc">Strips the comments out of a file without breaking it.</span>
+                <span class="lab-go">Open →</span>
+              </a>
+              <a class="lab-card" style="--i: 3; --tint: #2d93fc; --fg: #fff" href="/EDIT/edit.html">
+                <span class="kicker">Experiment</span>
+                <strong>Card Shuffle</strong>
+                <span class="lab-desc">A deck that unfolds as you scroll.</span>
+                <span class="lab-go">Open →</span>
+              </a>
+              <a class="lab-card" style="--i: 4; --tint: #7a3cff; --fg: #fff" href="/GAMES/index.html">
+                <span class="kicker">Games</span>
+                <strong>.io Games</strong>
+                <span class="lab-desc">A map of browser games, playable in place.</span>
+                <span class="lab-go">Open →</span>
+              </a>
+              <a class="lab-card" style="--i: 5; --tint: #101018; --fg: #fff" href="/MUSIC/music.html">
+                <span class="kicker">Audio</span>
+                <strong>Geometric Resonance</strong>
+                <span class="lab-desc">A geometric visualiser driven by sound.</span>
+                <span class="lab-go">Open →</span>
+              </a>
+              <a class="lab-card" style="--i: 6; --tint: #ffb02e" href="/NFT%20GENERATOR/Aethelgard.html">
+                <span class="kicker">Generative</span>
+                <strong>Aethelgard</strong>
+                <span class="lab-desc">Procedural images drawn at random, a full collection.</span>
+                <span class="lab-go">Open →</span>
+              </a>
+              <a class="lab-card" style="--i: 7; --tint: #ffffff" href="/Netflix_Tracker/netflixtracker.html">
+                <span class="kicker">Tracker</span>
+                <strong>Netflix Tracker</strong>
+                <span class="lab-desc">18,000 titles to tick off, progress kept on the device.</span>
+                <span class="lab-go">Open →</span>
+              </a>
+              <a class="lab-card" style="--i: 8; --tint: #dbe4ff" href="/PROJECT/batch/project_batch.html">
+                <span class="kicker">Case note</span>
+                <strong>Batch Multitool</strong>
+                <span class="lab-desc">What the tool does, and how it is built.</span>
+                <span class="lab-go">Open →</span>
+              </a>
+              <a class="lab-card" style="--i: 9; --tint: #e8f7cf" href="/PROJECT/bloxd/project-bloxd.html">
+                <span class="kicker">Case note</span>
+                <strong>Bloxd Textures</strong>
+                <span class="lab-desc">A hand-drawn texture pack, documented.</span>
+                <span class="lab-go">Open →</span>
+              </a>
+              <a class="lab-card" style="--i: 10; --tint: #fff0d6" href="/PROJECT/portfolio/project-portfolio.html">
+                <span class="kicker">Case note</span>
+                <strong>Portfolio, v1</strong>
+                <span class="lab-desc">The first version of this site, explained.</span>
+                <span class="lab-go">Open →</span>
+              </a>
+              <a class="lab-card" style="--i: 11; --tint: #7a3cff; --fg: #fff" href="/UI/UI.html">
+                <span class="kicker">Interface</span>
+                <strong>Future Lab</strong>
+                <span class="lab-desc">Glass, particles, gyroscope, water: five interface essays.</span>
+                <span class="lab-go">Open →</span>
+              </a>
+              <a class="lab-card" style="--i: 12; --tint: #ffd21e" href="/ZYNIT/zynit.html">
+                <span class="kicker">Application</span>
+                <strong>Zynit</strong>
+                <span class="lab-desc">A to-do list, full mock-up and terms of use.</span>
+                <span class="lab-go">Open →</span>
+              </a>
+              <a class="lab-card" style="--i: 13; --tint: #2d93fc; --fg: #fff" href="/phonesimulation/Pixel8.html">
+                <span class="kicker">Mock-up</span>
+                <strong>Pixel 8</strong>
+                <span class="lab-desc">A phone screen built in CSS, without a single image.</span>
+                <span class="lab-go">Open →</span>
+              </a>
+              <a class="lab-card" style="--i: 14; --tint: #00dcae" href="/ressources/ressources.html">
+                <span class="kicker">Resources</span>
+                <strong>AI Resources</strong>
+                <span class="lab-desc">A long, hand-sorted list of open-source projects.</span>
+                <span class="lab-go">Open →</span>
+              </a>
+              <a class="lab-card" style="--i: 15; --tint: #fff6e6" href="/BIBLE/learnthebible.html">
+                <span class="kicker">Study</span>
+                <strong>Learn the Bible</strong>
+                <span class="lab-desc">Reading and questions, a learning project.</span>
+                <span class="lab-go">Open →</span>
+              </a>
+              <a class="lab-card" style="--i: 16; --tint: #ff2f6d; --fg: #fff" href="/LIFTOFF2.0/index.html">
+                <span class="kicker">Tracker</span>
+                <strong>Liftoff</strong>
+                <span class="lab-desc">Sessions, exercises and training history.</span>
+                <span class="lab-go">Open →</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="lab-controls">
+            <button class="lab-btn" type="button" id="lab-prev" aria-label="Previous carousel page">←</button>
+            <button class="lab-btn" type="button" id="lab-next" aria-label="Next carousel page">→</button>
+            <span class="lab-hint">Drag to spin, or use the arrows.</span>
+          </div>
+        </div>
+      </section>
+
       <section class="band">
         <div class="wrap">
           <span class="eyebrow">On your computer</span>
@@ -309,8 +438,8 @@
       </section>
 
       <section class="contact wrap" id="contact">
-        <span class="eyebrow">04 — Contact</span>
-        <h2>A project, an internship, a question about the code?</h2>
+        <span class="eyebrow">05 — Contact</span>
+        <h2>A project, a question about the code?</h2>
         <a class="mail" href="mailto:agodart.ca@gmail.com">agodart.ca@gmail.com</a>
         <div class="elsewhere">
           <a href="https://github.com/Artleboss2" rel="noopener">GitHub</a>
@@ -338,6 +467,7 @@
               <a href="/en/projects/glyphi.html">Glyphi</a>
               <a href="/en/projects/veyra.html">Veyra</a>
               <a href="/en/projects/frython.html">Frython</a>
+              <a href="#labo">Lab</a>
             </div>
             <div class="foot-col">
               <span class="head">Elsewhere</span>
