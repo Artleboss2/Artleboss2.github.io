@@ -39,6 +39,13 @@ Les grands titres portent un effet sticker : contour épais (`-webkit-text-strok
 corail (`text-shadow`) et légère rotation. La typographie est **Allo** de Josh Puckett, hébergée sur
 le site en un seul fichier variable.
 
+## Pages
+
+Dix pages autonomes complètent l'accueil, toutes liées depuis le pied de page :
+`etudes-de-cas.html`, `uses.html`, `notes.html`, `competences.html`, `parcours.html`,
+`open-source.html`, `services.html`, `temoignages.html`, `a-propos.html` et `now.html`.
+Elles partagent `assets/style.css` et `assets/cursor.js`, sans build ni dépendance.
+
 ## Effets
 
 - **Révélation du portrait** : un halo doux suit le curseur sur la photo et révèle la même image
