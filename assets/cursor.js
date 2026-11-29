@@ -349,7 +349,7 @@
   });
   }
 
-  /* --------------- portrait : halo coloré qui suit le pointeur ------ */
+  /* --------- portrait : nappe liquide qui révèle l'original ------- */
 
   var portrait = document.getElementById("portrait");
   var liquidCanvas = document.getElementById("portrait-liquid");
@@ -357,121 +357,137 @@
   if (portrait && liquidCanvas && liquidCanvas.getContext && fine.matches && !still.matches) {
     var layer = liquidCanvas.getContext("2d");
     var maskCanvas = document.createElement("canvas");
+    var gooCanvas = document.createElement("canvas");
     var maskCtx = maskCanvas.getContext("2d");
+    var gooCtx = gooCanvas.getContext("2d");
     var photo = new Image();
     var ready = false;
     var width = 1;
     var height = 1;
-    var aimPX = 0.5;
-    var aimPY = 0.34;
-    var haloX = 0.5;
-    var haloY = 0.5;
-    var haloR = 0;
-    var haloAim = 0;
+    var ratio = 1;
+    var wantX = 0.5;
+    var wantY = 0.34;
+    var blobX = 0.5;
+    var blobY = 0.5;
+    var size = 0;
+    var sizeAim = 0;
+    var driftX = 0;
+    var driftY = 0;
     var live = true;
     var loopId = 0;
+    var clock = 0;
+    var lobes = 7;
+    var i;
 
     photo.onload = function () {
       ready = true;
       paint();
     };
-    photo.src = "/assets/img/portrait.webp";
+    photo.src = "/assets/img/portrait-color.webp";
 
     var measure = function () {
       var box = portrait.getBoundingClientRect();
-      var ratio = Math.min(1, 560 / Math.max(box.width, 1));
+      ratio = Math.min(1, 560 / Math.max(box.width, 1));
       width = Math.max(1, Math.round(box.width * ratio));
       height = Math.max(1, Math.round(box.height * ratio));
       liquidCanvas.width = width;
       liquidCanvas.height = height;
       maskCanvas.width = width;
       maskCanvas.height = height;
+      gooCanvas.width = width;
+      gooCanvas.height = height;
     };
 
     var paint = function () {
       layer.clearRect(0, 0, width, height);
-      if (!ready || haloR < 0.004) return;
+      if (!ready || size < 0.004) return;
 
       var cover = Math.max(width / photo.naturalWidth, height / photo.naturalHeight);
       var dw = photo.naturalWidth * cover;
       var dh = photo.naturalHeight * cover;
 
       layer.save();
-      layer.filter = "saturate(1.2) contrast(1.05) brightness(1.1)";
+      layer.filter = "saturate(1.06) contrast(1.03) brightness(1.02)";
       layer.drawImage(photo, (width - dw) / 2, (height - dh) / 2, dw, dh);
       layer.restore();
 
-      layer.save();
-      layer.globalCompositeOperation = "color";
-      layer.fillStyle = "#ff6b35";
-      layer.fillRect(0, 0, width, height);
-      layer.restore();
+      var short = Math.min(width, height);
+      var base = Math.max(14, size * short);
+      var cx = blobX * width + driftX * base;
+      var cy = blobY * height + driftY * base;
 
-      layer.save();
-      layer.globalCompositeOperation = "soft-light";
-      layer.fillStyle = "rgba(11, 37, 69, 0.6)";
-      layer.fillRect(0, 0, width, height);
-      layer.restore();
-
-      var px = haloX * width;
-      var py = haloY * height;
-      var rad = Math.max(10, haloR * Math.min(width, height));
-      var grad = maskCtx.createRadialGradient(px, py, 0, px, py, rad);
-      grad.addColorStop(0, "rgba(255,255,255,1)");
-      grad.addColorStop(0.58, "rgba(255,255,255,1)");
-      grad.addColorStop(1, "rgba(255,255,255,0)");
       maskCtx.clearRect(0, 0, width, height);
-      maskCtx.fillStyle = grad;
-      maskCtx.fillRect(0, 0, width, height);
+      maskCtx.fillStyle = "#fff";
+      for (i = 0; i < lobes; i++) {
+        var turn = clock * (0.42 + i * 0.05) + i * 0.9;
+        var orbit = base * (0.26 + 0.1 * Math.sin(clock * 0.8 + i * 1.3));
+        var lx = cx + Math.cos(turn) * orbit;
+        var ly = cy + Math.sin(turn * 1.13) * orbit * 0.84;
+        var lr = base * (0.34 + 0.13 * Math.sin(clock * 1.7 + i * 2.1));
+        maskCtx.beginPath();
+        maskCtx.arc(lx, ly, lr, 0, Math.PI * 2);
+        maskCtx.fill();
+      }
+
+      // seuil de goutte : flou puis empilement jusqu'à saturation de l'alpha
+      gooCtx.clearRect(0, 0, width, height);
+      gooCtx.globalCompositeOperation = "source-over";
+      gooCtx.filter = "blur(" + Math.max(6, Math.round(base * 0.16)) + "px)";
+      gooCtx.drawImage(maskCanvas, 0, 0);
+      gooCtx.filter = "none";
+      gooCtx.drawImage(maskCanvas, 0, 0);
+      gooCtx.drawImage(maskCanvas, 0, 0);
+      gooCtx.drawImage(maskCanvas, 0, 0);
 
       layer.save();
       layer.globalCompositeOperation = "destination-in";
-      layer.drawImage(maskCanvas, 0, 0);
+      layer.drawImage(gooCanvas, 0, 0);
       layer.restore();
     };
 
     var run = function () {
-      haloX += (aimPX - haloX) * 0.14;
-      haloY += (aimPY - haloY) * 0.14;
-      haloR += (haloAim - haloR) * 0.15;
+      clock += 0.016;
+      blobX += (wantX - blobX) * 0.16;
+      blobY += (wantY - blobY) * 0.16;
+      size += (sizeAim - size) * 0.12;
+      driftX *= 0.88;
+      driftY *= 0.88;
       paint();
 
       var moving =
-        Math.abs(aimPX - haloX) > 0.0015 ||
-        Math.abs(aimPY - haloY) > 0.0015 ||
-        Math.abs(haloAim - haloR) > 0.002;
+        Math.abs(wantX - blobX) > 0.0015 ||
+        Math.abs(wantY - blobY) > 0.0015 ||
+        Math.abs(sizeAim - size) > 0.002 ||
+        Math.abs(driftX) > 0.002 ||
+        Math.abs(driftY) > 0.002;
 
-      loopId = live && (moving || haloR > 0.004) ? requestAnimationFrame(run) : 0;
+      loopId = live && (moving || size > 0.004) ? requestAnimationFrame(run) : 0;
     };
 
     var start = function () {
       if (!loopId) loopId = requestAnimationFrame(run);
     };
 
+    var aim = function (event) {
+      var box = portrait.getBoundingClientRect();
+      var nx = (event.clientX - box.left) / Math.max(box.width, 1);
+      var ny = (event.clientY - box.top) / Math.max(box.height, 1);
+      driftX = Math.max(-0.25, Math.min(0.25, (nx - wantX) * 2.4));
+      driftY = Math.max(-0.25, Math.min(0.25, (ny - wantY) * 2.4));
+      wantX = nx;
+      wantY = ny;
+      sizeAim = 0.3;
+      start();
+    };
+
     measure();
 
-    portrait.addEventListener(
-      "pointermove",
-      function (event) {
-        var box = portrait.getBoundingClientRect();
-        aimPX = (event.clientX - box.left) / Math.max(box.width, 1);
-        aimPY = (event.clientY - box.top) / Math.max(box.height, 1);
-        haloAim = 0.4;
-        start();
-      },
-      { passive: true }
-    );
-
-    portrait.addEventListener("pointerenter", function (event) {
-      var box = portrait.getBoundingClientRect();
-      aimPX = (event.clientX - box.left) / Math.max(box.width, 1);
-      aimPY = (event.clientY - box.top) / Math.max(box.height, 1);
-      haloAim = 0.4;
-      start();
-    });
-
+    portrait.addEventListener("pointermove", aim, { passive: true });
+    portrait.addEventListener("pointerenter", aim);
     portrait.addEventListener("pointerleave", function () {
-      haloAim = 0;
+      sizeAim = 0;
+      driftX = 0;
+      driftY = 0;
       start();
     });
 
@@ -488,7 +504,7 @@
       new IntersectionObserver(
         function (entries) {
           live = entries[0].isIntersecting;
-          if (live && haloR > 0.004) start();
+          if (live && size > 0.004) start();
         },
         { threshold: 0.1 }
       ).observe(portrait);
@@ -559,14 +575,14 @@
         if (pinchFoot) pinchFoot.style.transform = "";
         return;
       }
-      var t = "scale(" + (1 - squeeze * 0.03).toFixed(4) + ")";
-      pinchMain.style.transform = t;
-      if (pinchFoot) pinchFoot.style.transform = t;
+      var sx = "scale(" + (1 - squeeze * 0.1).toFixed(4) + ", " + (1 - squeeze * 0.05).toFixed(4) + ")";
+      pinchMain.style.transform = sx;
+      if (pinchFoot) pinchFoot.style.transform = sx;
     };
 
     var pinchFrame = function () {
       impulse *= 0.9;
-      squeeze += (impulse - squeeze) * 0.25;
+      squeeze += (impulse - squeeze) * 0.28;
       paintPinch();
 
       if (squeeze > 0.0015 || impulse > 0.0015) {
@@ -585,7 +601,7 @@
         var y = window.scrollY;
         var delta = Math.abs(y - lastY);
         lastY = y;
-        impulse = Math.min(1, impulse + delta / 90);
+        impulse = Math.min(1, impulse + delta / 55);
         if (!pinchId) pinchId = requestAnimationFrame(pinchFrame);
       },
       { passive: true }
