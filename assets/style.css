@@ -6,26 +6,33 @@
 ------------------------------------------------------------------ */
 
 :root {
-  --paper: #f8f7f4;
-  --paper-alt: #f2f0ec;
-  --card: #ffffff;
-  --night: #06070c;
-  --night-soft: #0d101a;
-  --ink: #1d1d1f;
-  --ink-2: #45454a;
-  --ink-3: #6e6e73;
-  --ink-night: #f5f6fa;
-  --ink-night-2: #a9adba;
-  --line: rgba(0, 0, 0, 0.09);
-  --line-strong: rgba(0, 0, 0, 0.16);
-  --line-night: rgba(255, 255, 255, 0.1);
-  --line-night-strong: rgba(255, 255, 255, 0.2);
+  /* Palette de la fiche de design, posée sur un noir bleuté. */
+  --ice: #f0f6fc;
+  --sky: #bce0fd;
+  --ocean: #1e6091;
+  --navy: #0b2545;
+  --coral: #ff6b35;
 
-  --blue: #2d93fc;
-  --violet: #975afd;
-  --green: #1cda73;
-  --amber: #fda42e;
-  --rose: #fc425d;
+  --paper: #050a14;
+  --paper-alt: #081426;
+  --card: #0b2545;
+  --night: #03070e;
+  --night-soft: #0b2545;
+  --ink: #f0f6fc;
+  --ink-2: #bce0fd;
+  --ink-3: #87a6c6;
+  --ink-night: #f0f6fc;
+  --ink-night-2: #bce0fd;
+  --line: rgba(188, 224, 253, 0.14);
+  --line-strong: rgba(188, 224, 253, 0.3);
+  --line-night: rgba(188, 224, 253, 0.14);
+  --line-night-strong: rgba(188, 224, 253, 0.3);
+
+  --blue: #bce0fd;
+  --violet: #1e6091;
+  --green: #bce0fd;
+  --amber: #ff6b35;
+  --rose: #ff6b35;
 
   --r-xs: 0.5rem;
   --r-sm: 0.75rem;
@@ -47,15 +54,15 @@
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
 
   --sans: "Allo", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --display: "Allo", ui-sans-serif, system-ui, sans-serif;
 
-  /* Palette vive, reprise des vignettes Allo : aplats francs, texte lisible. */
-  --pink: #ff2f6d;
-  --pink-deep: #b8003c;
-  --sun: #ffd21e;
-  --mint: #00dcae;
-  --grape: #7a3cff;
-  --sky: #2d93fc;
-  --cream: #fff4d8;
+  --pink: #ff6b35;
+  --pink-deep: #c94a1c;
+  --sun: #bce0fd;
+  --mint: #bce0fd;
+  --grape: #1e6091;
+  --sky: #bce0fd;
+  --cream: #0f2f55;
 }
 
 @font-face {
@@ -1847,4 +1854,404 @@ h3,
   border: 1px solid rgba(0, 0, 0, 0.08);
   box-shadow: 0 12px 24px -12px rgba(20, 12, 0, 0.45);
   margin-bottom: 1.1rem;
+}
+
+/* ==================================================================
+   Thème nuit — palette bleu océan / ciel / corail.
+   Le noir porte la page, le bleu nuit les panneaux, le corail signe
+   les actions. Rien d'autre.
+================================================================== */
+
+body {
+  background: var(--paper);
+}
+
+::selection {
+  background: rgba(255, 107, 53, 0.35);
+  color: var(--ice);
+}
+
+:focus-visible {
+  outline: 2px solid var(--coral);
+  outline-offset: 3px;
+}
+
+.skip {
+  background: var(--coral);
+  color: var(--navy);
+}
+
+.bar {
+  background: rgba(11, 37, 69, 0.72);
+  border-color: var(--line);
+}
+
+.nav a:hover {
+  background: rgba(188, 224, 253, 0.1);
+  color: var(--ice);
+}
+
+.lang {
+  border-color: var(--line-strong);
+  color: var(--sky);
+}
+
+.menu-list {
+  background: #0b2545;
+  border-color: var(--line);
+}
+
+.menu-list a:hover {
+  background: rgba(188, 224, 253, 0.08);
+  color: var(--ice);
+}
+
+.btn-dark {
+  background: var(--ice);
+  color: var(--navy);
+}
+
+.btn-ghost {
+  border-color: var(--line-strong);
+  color: var(--ice);
+}
+
+.btn-ghost:hover {
+  background: rgba(188, 224, 253, 0.1);
+}
+
+.badge {
+  background: rgba(188, 224, 253, 0.07);
+  border-color: var(--line-strong);
+  color: var(--sky);
+}
+
+.badge .dot {
+  background: var(--coral);
+  box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.22);
+}
+
+.hero::before {
+  background: radial-gradient(42% 55% at 50% 26%, rgba(30, 96, 145, 0.55), transparent 70%),
+    radial-gradient(36% 50% at 78% 6%, rgba(255, 107, 53, 0.18), transparent 72%),
+    radial-gradient(30% 40% at 16% 30%, rgba(188, 224, 253, 0.14), transparent 70%);
+}
+
+.hero-liquid .blob-1 {
+  background: radial-gradient(circle at 50% 50%, rgba(255, 107, 53, 0.4), rgba(255, 107, 53, 0) 68%);
+}
+
+.hero-liquid .blob-2 {
+  background: radial-gradient(circle at 50% 50%, rgba(188, 224, 253, 0.28), rgba(188, 224, 253, 0) 68%);
+}
+
+.hero-liquid .blob-3 {
+  background: radial-gradient(circle at 50% 50%, rgba(30, 96, 145, 0.5), rgba(30, 96, 145, 0) 70%);
+}
+
+.ticker {
+  background: var(--paper-alt);
+}
+
+.ticker-pause {
+  background: var(--navy);
+  color: var(--sky);
+  border-color: var(--line-strong);
+}
+
+.stat:nth-child(1) {
+  background: linear-gradient(180deg, #0b2545, #081c34);
+}
+.stat:nth-child(2) {
+  background: linear-gradient(180deg, #0c2a4e, #071a30);
+}
+.stat:nth-child(3) {
+  background: linear-gradient(180deg, #0b2545, #101f36);
+}
+
+.stat:nth-child(1)::after {
+  background: var(--sky);
+}
+.stat:nth-child(2)::after {
+  background: var(--ocean);
+}
+.stat:nth-child(3)::after {
+  background: var(--coral);
+}
+
+.stat .value s {
+  color: var(--ink-3);
+}
+
+.case:nth-child(1) .case-media {
+  --tint: #0c2b4d;
+  --glow: #1e6091;
+}
+.case:nth-child(2) .case-media {
+  --tint: #081d36;
+  --glow: #123c63;
+}
+.case:nth-child(3) .case-media {
+  --tint: #131b2e;
+  --glow: #4a2a1c;
+}
+
+.case-media .tag-top {
+  background: rgba(5, 10, 20, 0.7);
+  color: var(--sky);
+  border: 1px solid var(--line);
+}
+
+.case-media .wordmark {
+  color: rgba(188, 224, 253, 0.55);
+}
+
+.case-media img.logo {
+  border-color: rgba(188, 224, 253, 0.18);
+  box-shadow: 0 26px 50px -22px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(188, 224, 253, 0.06);
+}
+
+.case-logo {
+  border-color: rgba(188, 224, 253, 0.2);
+  box-shadow: 0 12px 24px -12px rgba(0, 0, 0, 0.8);
+}
+
+code {
+  background: rgba(188, 224, 253, 0.12);
+  color: var(--ice);
+}
+
+.tags li {
+  background: rgba(188, 224, 253, 0.07);
+  border-color: var(--line);
+  color: var(--sky);
+}
+
+.points li::before {
+  background: var(--coral);
+}
+
+.list a:hover {
+  background: rgba(188, 224, 253, 0.05);
+}
+
+.band {
+  background: var(--night);
+  border-block: 1px solid var(--line);
+}
+
+.band::before {
+  background: radial-gradient(40% 60% at 24% 30%, rgba(255, 107, 53, 0.22), transparent 70%),
+    radial-gradient(36% 55% at 78% 18%, rgba(30, 96, 145, 0.55), transparent 72%);
+}
+
+.contact .mail {
+  background: linear-gradient(120deg, var(--coral), #d4541f 55%, var(--ocean));
+  color: var(--ice);
+}
+
+.foot {
+  background: linear-gradient(180deg, #071224, #03070e);
+  border-top-color: var(--line);
+}
+
+.notfound .code {
+  background: linear-gradient(100deg, var(--sky), var(--coral));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.lab {
+  background: linear-gradient(180deg, var(--paper), #071528 55%, var(--paper));
+}
+
+.lab-card {
+  border-color: rgba(188, 224, 253, 0.16);
+  box-shadow: 0 30px 50px -30px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(240, 246, 252, 0.12) inset;
+}
+
+.lab-card::after {
+  background: rgba(240, 246, 252, 0.14);
+}
+
+.lab-card:hover {
+  box-shadow: 0 34px 60px -28px rgba(0, 0, 0, 0.95), 0 1px 0 rgba(240, 246, 252, 0.16) inset;
+}
+
+.lab-btn {
+  background: var(--navy);
+  border-color: var(--line-strong);
+  color: var(--sky);
+}
+
+.lab-btn:hover {
+  background: var(--ocean);
+  color: var(--ice);
+}
+
+.cursor-ring {
+  border-color: rgba(240, 246, 252, 0.9);
+}
+
+/* ------------------------- titres stickers ------------------------ */
+
+.sticker {
+  font-family: var(--display);
+  font-weight: 900;
+  color: var(--ice);
+  -webkit-text-stroke: 0.055em var(--ocean);
+  paint-order: stroke fill;
+  text-shadow: -0.07em 0.09em 0 var(--coral);
+  transform: rotate(-2.4deg);
+  display: inline-block;
+  line-height: 1.14;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.sticker em {
+  font-style: normal;
+  color: var(--sky);
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+}
+
+.section-head h2 {
+  color: var(--ice);
+  text-shadow: -3px 4px 0 rgba(255, 107, 53, 0.45);
+}
+
+.contact h2 {
+  color: var(--sky);
+}
+
+/* --------------------------- hero + portrait ---------------------- */
+
+.hero {
+  text-align: left;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+  gap: clamp(2rem, 4vw, 3.5rem);
+  align-items: center;
+}
+
+.hero-copy {
+  min-width: 0;
+}
+
+.hero h1 {
+  margin-inline: 0;
+  max-width: 13ch;
+  font-size: clamp(2.4rem, 6vw, 4.4rem);
+}
+
+.hero .lede {
+  margin-inline: 0;
+  color: rgba(240, 246, 252, 0.78);
+}
+
+.next {
+  border: 1px solid var(--line);
+}
+
+.hero-cta {
+  justify-content: flex-start;
+}
+
+.portrait {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 1;
+  border-radius: 1.6rem;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  background: #071224;
+  box-shadow: 0 40px 70px -40px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(240, 246, 252, 0.04);
+  touch-action: pan-y;
+}
+
+.portrait img,
+.portrait canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.portrait img {
+  filter: grayscale(1) sepia(0.4) hue-rotate(168deg) saturate(2.2) brightness(0.8) contrast(1.15);
+}
+
+.portrait canvas {
+  pointer-events: none;
+}
+
+.portrait figcaption {
+  position: absolute;
+  left: 0.85rem;
+  bottom: 0.8rem;
+  right: 0.85rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.625rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(240, 246, 252, 0.72);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+  pointer-events: none;
+}
+
+.portrait figcaption b {
+  color: var(--coral);
+  font-weight: 700;
+}
+
+/* ------------------------------ genie ----------------------------- */
+
+.case-media,
+.card {
+  transform-origin: 50% 0%;
+  will-change: transform;
+}
+
+@media (max-width: 900px) {
+  .hero {
+    text-align: center;
+  }
+  .hero-grid {
+    grid-template-columns: 1fr;
+  }
+  .hero h1 {
+    margin-inline: auto;
+  }
+  .hero .lede {
+    margin-inline: auto;
+  }
+  .hero-cta {
+    justify-content: center;
+  }
+  .portrait {
+    width: 100%;
+    max-width: 19rem;
+    margin-inline: auto;
+    order: -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sticker {
+    transform: none;
+  }
+  .case-media,
+  .card {
+    will-change: auto;
+  }
 }
