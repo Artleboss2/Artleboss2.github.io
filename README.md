@@ -41,16 +41,17 @@ le site en un seul fichier variable.
 
 ## Effets
 
-- **Révélation liquide** : dans le hero, un canvas basse résolution dessine un masque de sept gouttes
-  qui ondulent autour du curseur, puis composite la même photo traitée en corail. Rien ne tourne
-  quand le pointeur quitte le portrait ou que la section sort de l'écran.
+- **Révélation du portrait** : un halo doux suit le curseur sur la photo et révèle la même image
+  en duotone corail, comme un projecteur coloré. Le halo s'éteint dès que le pointeur sort.
 - **Pincement au défilement** : les visuels de projet et les cartes se compriment pendant le scroll
   (`scale`), puis reprennent leur taille dès que le défilement s'arrête.
 - **Carrousel du laboratoire** : cylindre 3D en `transform`. Il tourne en continu, survol compris ;
   on peut l'attraper et le lancer dans les deux sens, l'élan retombe puis la rotation reprend.
   Les flèches sont au-dessus des cartes et les cartes restent cliquables (pas de capture du pointeur).
-- **Chiffres animés** : les trois mesures du hero passent de l'ancienne valeur à la nouvelle quand
-  elles entrent à l'écran, avec une jauge qui se rétracte.
+- **Mesures pilotées au défilement** : trois barres verticales, échelle logarithmique en octets,
+  aucune base inventée. La partie bleue monte quand on descend, redescend quand on remonte.
+- **Pincement de page** : pendant le défilement, `main` et le pied de page se compriment de 3 %,
+  puis reprennent leur place à l'arrêt.
 
 Aucune de ces animations ne touche la mise en page : uniquement `transform`, `opacity` et du dessin
 sur canvas. Elles se désactivent toutes avec `prefers-reduced-motion`.
