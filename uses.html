@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mon environnement · Arthur Godart</title>
+    <meta name="description" content="Matériel, système, terminal et outils utilisés au quotidien pour construire Glyphi, Veyra et Frython." />
+    <meta name="theme-color" content="#050a14" />
+    <link rel="canonical" href="https://artleboss2.github.io/uses.html" />
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/assets/style.css" />
+    
+  </head>
+  <body>
+    <a class="skip" href="#main">Aller au contenu</a>
+
+    <header class="site-head">
+      <div class="bar">
+        <a class="brand" href="/">
+          <span class="mono" aria-hidden="true">AG</span>
+          <span class="brand-name">Arthur Godart</span>
+        </a>
+        <nav class="nav" aria-label="Sections">
+          <a href="/">Accueil</a>
+          <a href="/etudes-de-cas.html">Études de cas</a>
+          <a href="/competences.html">Stack</a>
+          <a href="/notes.html">Notes</a>
+          <a href="/a-propos.html">À propos</a>
+        </nav>
+        <div class="head-end">
+          <a class="lang" href="/en/" hreflang="en" lang="en" aria-label="Version anglaise">EN</a>
+          <details class="menu">
+            <summary aria-label="Ouvrir le menu"><span class="burger" aria-hidden="true"></span></summary>
+            <nav class="menu-list" aria-label="Sections">
+              <a href="/">Accueil</a>
+              <a href="/etudes-de-cas.html">Études de cas</a>
+              <a href="/competences.html">Stack</a>
+              <a href="/notes.html">Notes</a>
+              <a href="/a-propos.html">À propos</a>
+            </nav>
+          </details>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="wrap case-page">
+      <a class="back" href="/">← Accueil</a>
+
+      <div class="case-hero">
+        <span class="eyebrow">Poste de travail</span>
+        <h1 class="sticker">Mon environnement</h1>
+        <p class="lede">Une machine de 2015, et l'envie de ne pas la remplacer.</p>
+      </div>
+
+      <div class="prose">
+        <section>
+          <h2>La machine</h2>
+          <dl class="facts">
+            <div class="fact"><dt>Portable</dt><dd>Lenovo ThinkPad X250</dd></div>
+            <div class="fact"><dt>Processeur</dt><dd>Intel Core i5-5300U, 2 cœurs / 4 threads, 2,30 GHz</dd></div>
+            <div class="fact"><dt>Mémoire</dt><dd>8 Go DDR3</dd></div>
+            <div class="fact"><dt>Graphique</dt><dd>Intel HD Graphics 5500</dd></div>
+            <div class="fact"><dt>Système</dt><dd>Windows 11</dd></div>
+          </dl>
+          <p>
+            Rien ici n'est une figure de style : chaque projet est testé sur cette machine. Un
+            logiciel qui rame ici ramera chez la plupart des gens.
+          </p>
+        </section>
+
+        <section>
+          <h2>Chaîne d'outils</h2>
+          <ul class="bullets">
+            <li><strong>Terminal :</strong> Git Bash sous Windows, pour rester en syntaxe POSIX.</li>
+            <li><strong>Versionnage :</strong> Git et GitHub CLI, un commit par sujet.</li>
+            <li><strong>Build :</strong> Cargo pour Rust, MSBuild pour le C#, pip pour Python, Node quand il faut assembler du front.</li>
+            <li><strong>Mesure :</strong> le gestionnaire de tâches de Windows, <code>strip</code>, et une balance pour les octets.</li>
+            <li><strong>Écriture :</strong> HTML et CSS à la main, sans framework quand la page tient en un fichier.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>La règle de la maison</h2>
+          <p>
+            Huit gigaoctets, c'est peu. Alors chaque dépendance doit payer son loyer : si une
+            bibliothèque coûte plus de mémoire qu'elle n'en fait gagner, elle sort. C'est pour ça que
+            Veyra n'embarque pas de WebView et que ce site n'a ni framework ni build.
+          </p>
+        </section>
+      </div>
+    </main>
+
+    <footer class="foot">
+      <div class="wrap">
+        <div class="foot-top">
+          <div>
+            <a class="brand" href="/">
+              <span class="mono" aria-hidden="true">AG</span>
+              <span class="brand-name">Arthur Godart</span>
+            </a>
+            <p style="margin-top: 0.65rem; max-width: 26ch">
+              Développeur à Montréal. Applications de bureau, outils pour développeurs.
+            </p>
+          </div>
+          <div class="foot-cols">
+            <div class="foot-col">
+              <span class="head">Le site</span>
+              <a href="/etudes-de-cas.html">Études de cas</a>
+              <a href="/uses.html">Mon environnement</a>
+              <a href="/notes.html">Notes</a>
+              <a href="/competences.html">Compétences</a>
+              <a href="/parcours.html">Parcours</a>
+            </div>
+            <div class="foot-col">
+              <span class="head">Aussi</span>
+              <a href="/open-source.html">Open source</a>
+              <a href="/services.html">Services</a>
+              <a href="/temoignages.html">Témoignages</a>
+              <a href="/a-propos.html">À propos</a>
+              <a href="/now.html">En ce moment</a>
+            </div>
+            <div class="foot-col">
+              <span class="head">Ailleurs</span>
+              <a href="https://github.com/Artleboss2" rel="noopener">GitHub ↗</a>
+              <a href="mailto:agodart.ca@gmail.com">Courriel</a>
+              <a href="/en/" hreflang="en" lang="en">English</a>
+            </div>
+          </div>
+        </div>
+        <div class="foot-bottom">
+          <span>© 2026 Arthur Godart</span>
+          <span>Site statique, écrit à la main.</span>
+        </div>
+      </div>
+    </footer>
+
+    <div class="cursor-ring" aria-hidden="true"></div>
+    <div class="cursor-dot" aria-hidden="true"></div>
+    <script src="/assets/cursor.js" defer></script>
+  </body>
+</html>
