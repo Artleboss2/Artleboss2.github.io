@@ -2518,6 +2518,51 @@ html {
   box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.22);
 }
 
+/* --------------- pincement : bandes noires sur les côtés ---------- */
+
+body {
+  background: #000;
+}
+
+#main {
+  background: var(--paper);
+}
+
+/* --------------------- barre de défilement ----------------------- */
+
+html {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+/* ---------------- ombre recopiée sous « peu de place » ----------- */
+
+.sticker em,
+.hero h1 em {
+  text-shadow: 0.04em 0.05em 0 #0a3358, 0.08em 0.1em 0 #051a2e, 0.12em 0.15em 0 #030d18;
+}
+
+/* --------------------- pages secondaires ------------------------- */
+
+.prose article {
+  margin-bottom: clamp(2rem, 4vw, 3rem);
+}
+
+.prose article h2 {
+  margin-bottom: 0.6rem;
+}
+
+.prose .btn {
+  margin-top: 0.4rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .stat .bar i {
     transform: scaleY(1);
