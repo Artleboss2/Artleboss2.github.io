@@ -1,6 +1,5 @@
-/* Curseur personnalisé + pause du bandeau.
-   ~2 Ko, aucune dépendance. Le curseur ne s'active que sur un pointeur fin,
-   jamais avec prefers-reduced-motion, et n'existe pas sans JavaScript. */
+/* Curseur personnalisé, carrousel, révélation du portrait et mesures.
+   Aucune dépendance. Tout s'arrête avec prefers-reduced-motion. */
 
 (function () {
   "use strict";
@@ -99,9 +98,9 @@
     var cards = Array.prototype.slice.call(ring.querySelectorAll(".lab-card"));
     var total = cards.length;
     var step = 360 / total;
-    var wide = window.matchMedia("(min-width: 821px)");
+    var angled = window.matchMedia("(min-width: 821px)");
     var canSpin = function () {
-      return wide.matches && !still.matches;
+      return !still.matches;
     };
     var angle = 0;
     var aim = 0;
@@ -118,6 +117,7 @@
 
     var radiusFor = function () {
       if (!canSpin()) return;
+
       var card = cards[0];
       if (!card) return;
       var w = card.offsetWidth || 240;
@@ -134,11 +134,13 @@
         aim += cast;
         cast *= 0.94;
         if (Math.abs(cast) < 0.03) cast = 0;
-        if (canSpin()) aim -= 0.045;
+        aim -= 0.075;
       }
       angle += (aim - angle) * 0.12;
       paint();
-      raf = seen ? requestAnimationFrame(spin) : 0;
+
+      var lively = canSpin() && (held || Math.abs(cast) > 0.03 || Math.abs(aim - angle) > 0.01);
+      raf = seen && lively ? requestAnimationFrame(spin) : 0;
     };
 
     var kick = function () {
@@ -147,6 +149,7 @@
 
     radiusFor();
     paint();
+    kick();
 
     var relayout = function () {
       radiusFor();
@@ -156,8 +159,8 @@
 
     window.addEventListener("resize", relayout, { passive: true });
 
-    if (wide.addEventListener) {
-      wide.addEventListener("change", relayout);
+    if (angled.addEventListener) {
+      angled.addEventListener("change", relayout);
     }
 
     if ("IntersectionObserver" in window) {
@@ -172,6 +175,20 @@
       seen = true;
       kick();
     }
+
+    // filet de sécurité : si l'observateur ne se déclenche pas, le défilement relance la rotation
+    window.addEventListener(
+      "scroll",
+      function () {
+        if (raf || !canSpin()) return;
+        var box = stage.getBoundingClientRect();
+        if (box.top < window.innerHeight && box.bottom > 0) {
+          seen = true;
+          kick();
+        }
+      },
+      { passive: true }
+    );
 
     var prev = document.getElementById("lab-prev");
     var next = document.getElementById("lab-next");
@@ -223,6 +240,10 @@
     window.addEventListener("pointerup", release);
     window.addEventListener("pointercancel", release);
 
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) kick();
+    });
+
     stage.addEventListener(
       "click",
       function (event) {
@@ -241,8 +262,7 @@
   var dot = document.querySelector(".cursor-dot");
   var cursorRing = document.querySelector(".cursor-ring");
 
-  if (!dot || !cursorRing || !fine.matches || still.matches) return;
-
+  if (dot && cursorRing && fine.matches && !still.matches) {
   var pointerX = window.innerWidth / 2;
   var pointerY = window.innerHeight / 2;
   var ringX = pointerX;
@@ -327,8 +347,9 @@
   window.addEventListener("blur", function () {
     doc.classList.remove("cursor-live");
   });
+  }
 
-  /* --------------------- portrait, révélation liquide --------------- */
+  /* --------------- portrait : halo coloré qui suit le pointeur ------ */
 
   var portrait = document.getElementById("portrait");
   var liquidCanvas = document.getElementById("portrait-liquid");
@@ -341,19 +362,14 @@
     var ready = false;
     var width = 1;
     var height = 1;
-    var scale = 1;
-    var clock = 0;
-    var pointerX = 0;
-    var pointerY = 0;
-    var pointed = false;
+    var aimPX = 0.5;
+    var aimPY = 0.34;
+    var haloX = 0.5;
+    var haloY = 0.5;
+    var haloR = 0;
+    var haloAim = 0;
     var live = true;
     var loopId = 0;
-    var drops = [];
-    var i;
-
-    for (i = 0; i < 7; i++) {
-      drops.push({ x: 0, y: 0, r: 0, phase: i * 1.7 });
-    }
 
     photo.onload = function () {
       ready = true;
@@ -363,97 +379,69 @@
 
     var measure = function () {
       var box = portrait.getBoundingClientRect();
-      scale = Math.min(1, 520 / Math.max(box.width, 1));
-      width = Math.max(1, Math.round(box.width * scale));
-      height = Math.max(1, Math.round(box.height * scale));
+      var ratio = Math.min(1, 560 / Math.max(box.width, 1));
+      width = Math.max(1, Math.round(box.width * ratio));
+      height = Math.max(1, Math.round(box.height * ratio));
       liquidCanvas.width = width;
       liquidCanvas.height = height;
       maskCanvas.width = width;
       maskCanvas.height = height;
     };
 
-    var drop = function (ctx, cx, cy, radius, phase) {
-      ctx.beginPath();
-      for (var step = 0; step <= 28; step++) {
-        var angle = (step / 28) * Math.PI * 2;
-        var wobble =
-          radius *
-          (1 +
-            0.17 * Math.sin(angle * 3 + phase) +
-            0.09 * Math.sin(angle * 5 - phase * 1.4) +
-            0.05 * Math.sin(angle * 8 + phase * 0.7));
-        var px = cx + Math.cos(angle) * wobble;
-        var py = cy + Math.sin(angle) * wobble;
-        if (step === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      }
-      ctx.closePath();
-      ctx.fillStyle = "#fff";
-      ctx.fill();
-    };
-
     var paint = function () {
-      maskCtx.clearRect(0, 0, width, height);
-      maskCtx.globalCompositeOperation = "lighter";
-
-      for (var d = 0; d < drops.length; d++) {
-        var b = drops[d];
-        if (b.r > 0.5) drop(maskCtx, b.x, b.y, b.r, b.phase + clock * 1.2);
-      }
-
-      maskCtx.globalCompositeOperation = "source-over";
       layer.clearRect(0, 0, width, height);
-
-      if (!ready) return;
+      if (!ready || haloR < 0.004) return;
 
       var cover = Math.max(width / photo.naturalWidth, height / photo.naturalHeight);
       var dw = photo.naturalWidth * cover;
       var dh = photo.naturalHeight * cover;
 
       layer.save();
-      layer.filter = "grayscale(1) sepia(1) saturate(5.5) hue-rotate(-18deg) brightness(1.35) contrast(1.05)";
+      layer.filter = "saturate(1.2) contrast(1.05) brightness(1.1)";
       layer.drawImage(photo, (width - dw) / 2, (height - dh) / 2, dw, dh);
       layer.restore();
 
-      layer.globalCompositeOperation = "destination-in";
-      layer.filter = "blur(2px)";
-      layer.drawImage(maskCanvas, 0, 0);
-      layer.filter = "none";
-      layer.globalCompositeOperation = "source-over";
-    };
+      layer.save();
+      layer.globalCompositeOperation = "color";
+      layer.fillStyle = "#ff6b35";
+      layer.fillRect(0, 0, width, height);
+      layer.restore();
 
-    var settle = function () {
-      for (var d = 0; d < drops.length; d++) {
-        var b = drops[d];
-        b.x += (pointerX - b.x) * 0.16;
-        b.y += (pointerY - b.y) * 0.16;
-      }
+      layer.save();
+      layer.globalCompositeOperation = "soft-light";
+      layer.fillStyle = "rgba(11, 37, 69, 0.6)";
+      layer.fillRect(0, 0, width, height);
+      layer.restore();
+
+      var px = haloX * width;
+      var py = haloY * height;
+      var rad = Math.max(10, haloR * Math.min(width, height));
+      var grad = maskCtx.createRadialGradient(px, py, 0, px, py, rad);
+      grad.addColorStop(0, "rgba(255,255,255,1)");
+      grad.addColorStop(0.58, "rgba(255,255,255,1)");
+      grad.addColorStop(1, "rgba(255,255,255,0)");
+      maskCtx.clearRect(0, 0, width, height);
+      maskCtx.fillStyle = grad;
+      maskCtx.fillRect(0, 0, width, height);
+
+      layer.save();
+      layer.globalCompositeOperation = "destination-in";
+      layer.drawImage(maskCanvas, 0, 0);
+      layer.restore();
     };
 
     var run = function () {
-      clock += 0.016;
-      var base = Math.min(width, height) * 0.19;
-      settle();
-
-      for (var d = 0; d < drops.length; d++) {
-        var b = drops[d];
-        var orbit = 40 + 16 * Math.sin(clock * 0.9 + b.phase);
-        var angle = d * ((Math.PI * 2) / drops.length) + clock * 0.55;
-        var targetX = pointerX + Math.cos(angle) * orbit;
-        var targetY = pointerY + Math.sin(angle) * orbit;
-        var targetR = pointed ? base * (0.78 + 0.22 * Math.sin(clock * 1.4 + b.phase)) : 0;
-
-        b.x += (targetX - b.x) * 0.2;
-        b.y += (targetY - b.y) * 0.2;
-        b.r += (targetR - b.r) * 0.16;
-      }
-
+      haloX += (aimPX - haloX) * 0.14;
+      haloY += (aimPY - haloY) * 0.14;
+      haloR += (haloAim - haloR) * 0.15;
       paint();
 
-      var alive = pointed;
-      for (var k = 0; k < drops.length; k++) if (drops[k].r > 0.6) alive = true;
+      var moving =
+        Math.abs(aimPX - haloX) > 0.0015 ||
+        Math.abs(aimPY - haloY) > 0.0015 ||
+        Math.abs(haloAim - haloR) > 0.002;
 
-      loopId = alive && live ? requestAnimationFrame(run) : 0;
+      loopId = live && (moving || haloR > 0.004) ? requestAnimationFrame(run) : 0;
     };
 
     var start = function () {
@@ -466,9 +454,9 @@
       "pointermove",
       function (event) {
         var box = portrait.getBoundingClientRect();
-        pointerX = (event.clientX - box.left) * scale;
-        pointerY = (event.clientY - box.top) * scale;
-        pointed = true;
+        aimPX = (event.clientX - box.left) / Math.max(box.width, 1);
+        aimPY = (event.clientY - box.top) / Math.max(box.height, 1);
+        haloAim = 0.4;
         start();
       },
       { passive: true }
@@ -476,14 +464,14 @@
 
     portrait.addEventListener("pointerenter", function (event) {
       var box = portrait.getBoundingClientRect();
-      pointerX = (event.clientX - box.left) * scale;
-      pointerY = (event.clientY - box.top) * scale;
-      pointed = true;
+      aimPX = (event.clientX - box.left) / Math.max(box.width, 1);
+      aimPY = (event.clientY - box.top) / Math.max(box.height, 1);
+      haloAim = 0.4;
       start();
     });
 
     portrait.addEventListener("pointerleave", function () {
-      pointed = false;
+      haloAim = 0;
       start();
     });
 
@@ -500,7 +488,7 @@
       new IntersectionObserver(
         function (entries) {
           live = entries[0].isIntersecting;
-          if (live && pointed) start();
+          if (live && haloR > 0.004) start();
         },
         { threshold: 0.1 }
       ).observe(portrait);
@@ -509,11 +497,11 @@
     }
   }
 
-  /* ------------------------ chiffres qui baissent ------------------ */
+  /* ------------- trois mesures : pilotées par le défilement --------- */
 
   var statPanel = document.querySelector(".stats");
   var counters = document.querySelectorAll(".stat .count");
-  var bars = document.querySelectorAll(".stat .gauge i");
+  var statBars = document.querySelectorAll(".stat .bar i");
 
   if (statPanel && counters.length) {
     var decimal = document.documentElement.lang === "en" ? "." : ",";
@@ -523,82 +511,70 @@
       return value.toFixed(dec).replace(".", decimal) + (el.getAttribute("data-suffix") || "");
     };
 
-    var settleStats = function () {
-      for (var c = 0; c < counters.length; c++) {
-        counters[c].textContent = format(counters[c], parseFloat(counters[c].getAttribute("data-to")));
+    var paintStats = function (p) {
+      var c;
+      for (c = 0; c < counters.length; c++) {
+        var to = parseFloat(counters[c].getAttribute("data-to"));
+        counters[c].textContent = format(counters[c], to * p);
       }
-      for (var b = 0; b < bars.length; b++) {
-        bars[b].style.transform = "scaleX(" + parseFloat(bars[b].getAttribute("data-to")) / 100 + ")";
+      for (c = 0; c < statBars.length; c++) {
+        var level = parseFloat(statBars[c].getAttribute("data-level") || "0") / 100;
+        statBars[c].style.transform = "scaleY(" + (level * p).toFixed(4) + ")";
       }
     };
 
-    var runStats = function () {
-      var start = 0;
-      var span = 1250;
-      var tick = function (now) {
-        if (!start) start = now;
-        var p = Math.min(1, (now - start) / span);
-        var ease = 1 - Math.pow(1 - p, 3);
-
-        for (var c = 0; c < counters.length; c++) {
-          var el = counters[c];
-          var from = parseFloat(el.getAttribute("data-from"));
-          var to = parseFloat(el.getAttribute("data-to"));
-          el.textContent = format(el, from + (to - from) * ease);
-        }
-
-        for (var b = 0; b < bars.length; b++) {
-          var a = parseFloat(bars[b].getAttribute("data-from"));
-          var z = parseFloat(bars[b].getAttribute("data-to"));
-          bars[b].style.transform = "scaleX(" + (a + (z - a) * ease) / 100 + ")";
-        }
-
-        if (p < 1) requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
+    var readStats = function () {
+      if (still.matches) {
+        paintStats(1);
+        return;
+      }
+      var box = statPanel.getBoundingClientRect();
+      var from = window.innerHeight;
+      var to = window.innerHeight * 0.62;
+      var p = (from - box.bottom) / (from - to);
+      p = Math.max(0, Math.min(1, p));
+      paintStats(p * p * (3 - 2 * p));
     };
 
-    if (still.matches) {
-      settleStats();
-    } else if ("IntersectionObserver" in window) {
-      var statsWatch = new IntersectionObserver(
-        function (entries) {
-          if (entries[0].isIntersecting) {
-            statsWatch.disconnect();
-            runStats();
-          }
-        },
-        { threshold: 0.35 }
-      );
-      statsWatch.observe(statPanel);
-    } else {
-      runStats();
-    }
+    paintStats(0);
+    readStats();
+    window.addEventListener("scroll", readStats, { passive: true });
+    window.addEventListener("resize", readStats, { passive: true });
   }
 
-  /* ------------------------- pincement au scroll ------------------- */
+  /* --------------------- pincement de la page ---------------------- */
 
-  var pinched = document.querySelectorAll(".case-media, .card");
+  var pinchMain = document.getElementById("main") || document.querySelector("main");
+  var pinchFoot = document.querySelector(".foot");
 
-  if (pinched.length && !still.matches) {
-    var pinchAim = 0;
-    var pinchValue = 0;
-    var pinchLast = window.scrollY;
+  if (pinchMain && !still.matches) {
+    var impulse = 0;
+    var squeeze = 0;
     var pinchId = 0;
+    var lastY = window.scrollY;
 
-    var pinchLoop = function () {
-      pinchAim *= 0.86;
-      pinchValue += (pinchAim - pinchValue) * 0.28;
+    var paintPinch = function () {
+      if (squeeze < 0.0015) {
+        pinchMain.style.transform = "";
+        if (pinchFoot) pinchFoot.style.transform = "";
+        return;
+      }
+      var t = "scale(" + (1 - squeeze * 0.03).toFixed(4) + ")";
+      pinchMain.style.transform = t;
+      if (pinchFoot) pinchFoot.style.transform = t;
+    };
 
-      if (pinchValue > 0.004) {
-        var sx = (1 - pinchValue * 0.07).toFixed(3);
-        var sy = (1 - pinchValue * 0.11).toFixed(3);
-        for (var p = 0; p < pinched.length; p++) {
-          pinched[p].style.transform = "scale(" + sx + ", " + sy + ")";
-        }
-        pinchId = requestAnimationFrame(pinchLoop);
+    var pinchFrame = function () {
+      impulse *= 0.9;
+      squeeze += (impulse - squeeze) * 0.25;
+      paintPinch();
+
+      if (squeeze > 0.0015 || impulse > 0.0015) {
+        pinchId = requestAnimationFrame(pinchFrame);
       } else {
-        for (var q = 0; q < pinched.length; q++) pinched[q].style.transform = "";
+        impulse = 0;
+        squeeze = 0;
+        paintPinch();
         pinchId = 0;
       }
     };
@@ -607,10 +583,10 @@
       "scroll",
       function () {
         var y = window.scrollY;
-        var delta = Math.abs(y - pinchLast);
-        pinchLast = y;
-        pinchAim = Math.min(1, pinchAim + delta / 55);
-        if (!pinchId) pinchId = requestAnimationFrame(pinchLoop);
+        var delta = Math.abs(y - lastY);
+        lastY = y;
+        impulse = Math.min(1, impulse + delta / 90);
+        if (!pinchId) pinchId = requestAnimationFrame(pinchFrame);
       },
       { passive: true }
     );
