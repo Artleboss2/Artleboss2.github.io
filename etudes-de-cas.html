@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Études de cas · Arthur Godart</title>
+    <meta name="description" content="Trois projets, du problème initial aux mesures : Glyphi, Veyra et Frython." />
+    <meta name="theme-color" content="#050a14" />
+    <link rel="canonical" href="https://artleboss2.github.io/etudes-de-cas.html" />
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/assets/style.css" />
+    
+  </head>
+  <body>
+    <a class="skip" href="#main">Aller au contenu</a>
+
+    <header class="site-head">
+      <div class="bar">
+        <a class="brand" href="/">
+          <span class="mono" aria-hidden="true">AG</span>
+          <span class="brand-name">Arthur Godart</span>
+        </a>
+        <nav class="nav" aria-label="Sections">
+          <a href="/">Accueil</a>
+          <a href="/etudes-de-cas.html">Études de cas</a>
+          <a href="/competences.html">Stack</a>
+          <a href="/notes.html">Notes</a>
+          <a href="/a-propos.html">À propos</a>
+        </nav>
+        <div class="head-end">
+          <a class="lang" href="/en/" hreflang="en" lang="en" aria-label="Version anglaise">EN</a>
+          <details class="menu">
+            <summary aria-label="Ouvrir le menu"><span class="burger" aria-hidden="true"></span></summary>
+            <nav class="menu-list" aria-label="Sections">
+              <a href="/">Accueil</a>
+              <a href="/etudes-de-cas.html">Études de cas</a>
+              <a href="/competences.html">Stack</a>
+              <a href="/notes.html">Notes</a>
+              <a href="/a-propos.html">À propos</a>
+            </nav>
+          </details>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="wrap case-page">
+      <a class="back" href="/">← Accueil</a>
+
+      <div class="case-hero">
+        <span class="eyebrow">Dossier — trois projets</span>
+        <h1 class="sticker">Études de cas</h1>
+        <p class="lede">Ce qui se passe entre l'idée et le binaire : le problème, les choix, les limites.</p>
+      </div>
+
+      <div class="prose">
+        <section>
+          <h2>Glyphi — mesurer avant de croire</h2>
+          <dl class="facts">
+            <div class="fact"><dt>Problème</dt><dd>Un tableau de bord d'IA qui doit tourner sur 8 Go de RAM</dd></div>
+            <div class="fact"><dt>Stack</dt><dd>Rust pour le moteur, TypeScript pour l'interface</dd></div>
+            <div class="fact"><dt>Mesures</dt><dd>155 Mo en mémoire privée · 9,4 Mo installé</dd></div>
+          </dl>
+          <p>
+            Le cahier des charges tenait en une phrase : ne pas être le programme le plus lourd de la
+            machine. Le moteur Rust garde l'état local, l'interface ne recharge rien à chaque écran,
+            et les chiffres affichés sur ce site viennent de mesures faites au repos, pas
+            d'estimations.
+          </p>
+          <ul class="bullets">
+            <li><strong>Choix :</strong> un seul processus, aucun WebView, un format de stockage local lisible à l'œil.</li>
+            <li><strong>Défi :</strong> tenir la promesse « léger » sans sacrifier la lecture des données en direct.</li>
+            <li><strong>Résultat :</strong> 155 Mo de mémoire privée, 9,4 Mo sur le disque après installation.</li>
+          </ul>
+          <p><a class="btn btn-ghost" href="/projets/glyphi.html">La fiche complète</a></p>
+        </section>
+
+        <section>
+          <h2>Veyra — la coquille la plus petite possible</h2>
+          <dl class="facts">
+            <div class="fact"><dt>Problème</dt><dd>Émuler Android sur Windows sans embarquer un navigateur entier</dd></div>
+            <div class="fact"><dt>Stack</dt><dd>C# et GDI+, sans WebView</dd></div>
+            <div class="fact"><dt>Mesure</dt><dd>165 Ko pour la coquille native</dd></div>
+          </dl>
+          <p>
+            Les émulateurs Android pèsent souvent plus lourd que le système qu'ils imitent. Veyra part
+            de l'inverse : une fenêtre native minimale, dessinée à la main, qui laisse QEMU faire le
+            travail. La coquille fait 165 Ko.
+          </p>
+          <p><a class="btn btn-ghost" href="/projets/veyra.html">La fiche complète</a></p>
+        </section>
+
+        <section>
+          <h2>Frython — une blague qui s'installe</h2>
+          <dl class="facts">
+            <div class="fact"><dt>Problème</dt><dd>Apprendre Python sans apprendre l'anglais des mots-clés</dd></div>
+            <div class="fact"><dt>Stack</dt><dd>Python 3.8+, pip, pytest</dd></div>
+            <div class="fact"><dt>Résultat</dt><dd>Publié sur PyPI, version 1.1.3</dd></div>
+          </dl>
+          <p>
+            Un transpileur qui transforme <code>si</code>, <code>tantque</code> et
+            <code>afficher</code> en Python standard. Rien d'autre ne bouge : les erreurs, les outils
+            et l'écosystème restent ceux de Python.
+          </p>
+          <p><a class="btn btn-ghost" href="/projets/frython.html">La fiche complète</a></p>
+        </section>
+
+        <section>
+          <h2>Ce que ces trois cas ont en commun</h2>
+          <ul class="bullets">
+            <li>Une contrainte chiffrée au départ, pas une intention.</li>
+            <li>Une mesure à la fin, publiée telle quelle, avec l'outil qui l'a produite.</li>
+            <li>Des limites écrites noir sur blanc plutôt que passées sous silence.</li>
+          </ul>
+        </section>
+      </div>
+    </main>
+
+    <footer class="foot">
+      <div class="wrap">
+        <div class="foot-top">
+          <div>
+            <a class="brand" href="/">
+              <span class="mono" aria-hidden="true">AG</span>
+              <span class="brand-name">Arthur Godart</span>
+            </a>
+            <p style="margin-top: 0.65rem; max-width: 26ch">
+              Développeur à Montréal. Applications de bureau, outils pour développeurs.
+            </p>
+          </div>
+          <div class="foot-cols">
+            <div class="foot-col">
+              <span class="head">Le site</span>
+              <a href="/etudes-de-cas.html">Études de cas</a>
+              <a href="/uses.html">Mon environnement</a>
+              <a href="/notes.html">Notes</a>
+              <a href="/competences.html">Compétences</a>
+              <a href="/parcours.html">Parcours</a>
+            </div>
+            <div class="foot-col">
+              <span class="head">Aussi</span>
+              <a href="/open-source.html">Open source</a>
+              <a href="/services.html">Services</a>
+              <a href="/temoignages.html">Témoignages</a>
+              <a href="/a-propos.html">À propos</a>
+              <a href="/now.html">En ce moment</a>
+            </div>
+            <div class="foot-col">
+              <span class="head">Ailleurs</span>
+              <a href="https://github.com/Artleboss2" rel="noopener">GitHub ↗</a>
+              <a href="mailto:agodart.ca@gmail.com">Courriel</a>
+              <a href="/en/" hreflang="en" lang="en">English</a>
+            </div>
+          </div>
+        </div>
+        <div class="foot-bottom">
+          <span>© 2026 Arthur Godart</span>
+          <span>Site statique, écrit à la main.</span>
+        </div>
+      </div>
+    </footer>
+
+    <div class="cursor-ring" aria-hidden="true"></div>
+    <div class="cursor-dot" aria-hidden="true"></div>
+    <script src="/assets/cursor.js" defer></script>
+  </body>
+</html>
