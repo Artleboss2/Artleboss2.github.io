@@ -107,11 +107,12 @@
     var aim = 0;
     var raf = 0;
     var held = false;
-    var hovering = false;
-    var seen = false;
+    var seen = true;
     var grabX = 0;
     var grabAngle = 0;
     var dragged = 0;
+    var cast = 0;
+    var lastDx = 0;
 
     ring.style.setProperty("--step", step.toFixed(3) + "deg");
 
@@ -129,7 +130,12 @@
     };
 
     var spin = function () {
-      if (canSpin() && !hovering && !held) aim -= 0.05;
+      if (!held) {
+        aim += cast;
+        cast *= 0.94;
+        if (Math.abs(cast) < 0.03) cast = 0;
+        if (canSpin()) aim -= 0.045;
+      }
       angle += (aim - angle) * 0.12;
       paint();
       raf = seen ? requestAnimationFrame(spin) : 0;
@@ -184,21 +190,14 @@
       });
     }
 
-    stage.addEventListener("pointerenter", function () {
-      hovering = true;
-    });
-
-    stage.addEventListener("pointerleave", function () {
-      hovering = false;
-    });
-
     stage.addEventListener("pointerdown", function (event) {
       if (event.button !== undefined && event.button !== 0) return;
       held = true;
       dragged = 0;
+      lastDx = 0;
+      cast = 0;
       grabX = event.clientX;
       grabAngle = aim;
-      if (stage.setPointerCapture) stage.setPointerCapture(event.pointerId);
       kick();
     });
 
@@ -207,18 +206,22 @@
       var dx = event.clientX - grabX;
       dragged = Math.max(dragged, Math.abs(dx));
       aim = grabAngle + dx * 0.28;
+      cast = (dx - lastDx) * 0.28;
+      lastDx = dx;
       angle = aim;
       paint();
       kick();
     });
 
     var release = function () {
+      if (!held) return;
       held = false;
+      cast = Math.max(-9, Math.min(9, cast));
       kick();
     };
 
-    stage.addEventListener("pointerup", release);
-    stage.addEventListener("pointercancel", release);
+    window.addEventListener("pointerup", release);
+    window.addEventListener("pointercancel", release);
 
     stage.addEventListener(
       "click",
@@ -503,6 +506,73 @@
       ).observe(portrait);
     } else {
       live = true;
+    }
+  }
+
+  /* ------------------------ chiffres qui baissent ------------------ */
+
+  var statPanel = document.querySelector(".stats");
+  var counters = document.querySelectorAll(".stat .count");
+  var bars = document.querySelectorAll(".stat .gauge i");
+
+  if (statPanel && counters.length) {
+    var decimal = document.documentElement.lang === "en" ? "." : ",";
+
+    var format = function (el, value) {
+      var dec = parseInt(el.getAttribute("data-decimals") || "0", 10);
+      return value.toFixed(dec).replace(".", decimal) + (el.getAttribute("data-suffix") || "");
+    };
+
+    var settleStats = function () {
+      for (var c = 0; c < counters.length; c++) {
+        counters[c].textContent = format(counters[c], parseFloat(counters[c].getAttribute("data-to")));
+      }
+      for (var b = 0; b < bars.length; b++) {
+        bars[b].style.transform = "scaleX(" + parseFloat(bars[b].getAttribute("data-to")) / 100 + ")";
+      }
+    };
+
+    var runStats = function () {
+      var start = 0;
+      var span = 1250;
+      var tick = function (now) {
+        if (!start) start = now;
+        var p = Math.min(1, (now - start) / span);
+        var ease = 1 - Math.pow(1 - p, 3);
+
+        for (var c = 0; c < counters.length; c++) {
+          var el = counters[c];
+          var from = parseFloat(el.getAttribute("data-from"));
+          var to = parseFloat(el.getAttribute("data-to"));
+          el.textContent = format(el, from + (to - from) * ease);
+        }
+
+        for (var b = 0; b < bars.length; b++) {
+          var a = parseFloat(bars[b].getAttribute("data-from"));
+          var z = parseFloat(bars[b].getAttribute("data-to"));
+          bars[b].style.transform = "scaleX(" + (a + (z - a) * ease) / 100 + ")";
+        }
+
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    };
+
+    if (still.matches) {
+      settleStats();
+    } else if ("IntersectionObserver" in window) {
+      var statsWatch = new IntersectionObserver(
+        function (entries) {
+          if (entries[0].isIntersecting) {
+            statsWatch.disconnect();
+            runStats();
+          }
+        },
+        { threshold: 0.35 }
+      );
+      statsWatch.observe(statPanel);
+    } else {
+      runStats();
     }
   }
 
