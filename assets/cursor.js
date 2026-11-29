@@ -93,31 +93,22 @@
 
   var ring = document.getElementById("lab-ring");
   var stage = document.getElementById("lab-stage");
+  var spinBox = ring ? ring.parentElement : null;
 
   if (ring && stage) {
     var cards = Array.prototype.slice.call(ring.querySelectorAll(".lab-card"));
-    var total = cards.length;
+    var total = cards.length || 1;
     var step = 360 / total;
-    var angled = window.matchMedia("(min-width: 821px)");
-    var canSpin = function () {
-      return !still.matches;
-    };
-    var angle = 0;
-    var aim = 0;
-    var raf = 0;
+    var turn = 0;
     var held = false;
-    var seen = true;
     var grabX = 0;
-    var grabAngle = 0;
+    var grabTurn = 0;
     var dragged = 0;
-    var cast = 0;
-    var lastDx = 0;
 
     ring.style.setProperty("--step", step.toFixed(3) + "deg");
 
+    // le rayon dépend de la largeur réelle d'une carte, pas d'une constante
     var radiusFor = function () {
-      if (!canSpin()) return;
-
       var card = cards[0];
       if (!card) return;
       var w = card.offsetWidth || 240;
@@ -125,85 +116,31 @@
       ring.style.setProperty("--radius", r + "px");
     };
 
-    var paint = function () {
-      ring.style.transform = "rotateX(-8deg) rotateY(" + angle.toFixed(3) + "deg)";
+    var paintTurn = function () {
+      ring.style.setProperty("--turn", turn.toFixed(2) + "deg");
     };
 
-    var spin = function () {
-      if (!held) {
-        aim += cast;
-        cast *= 0.94;
-        if (Math.abs(cast) < 0.03) cast = 0;
-        aim -= 0.075;
-      }
-      angle += (aim - angle) * 0.12;
-      paint();
-
-      var lively = canSpin() && (held || Math.abs(cast) > 0.03 || Math.abs(aim - angle) > 0.01);
-      raf = seen && lively ? requestAnimationFrame(spin) : 0;
-    };
-
-    var kick = function () {
-      if (!raf) raf = requestAnimationFrame(spin);
-    };
-
+    // la rotation de base est une animation CSS : elle continue même si le
+    // script est occupé ou l'onglet repasse au premier plan
     radiusFor();
-    paint();
-    kick();
+    paintTurn();
 
-    var relayout = function () {
-      radiusFor();
-      paint();
-      kick();
-    };
-
-    window.addEventListener("resize", relayout, { passive: true });
-
-    if (angled.addEventListener) {
-      angled.addEventListener("change", relayout);
-    }
-
-    if ("IntersectionObserver" in window) {
-      new IntersectionObserver(
-        function (entries) {
-          seen = entries[0].isIntersecting;
-          if (seen) kick();
-        },
-        { threshold: 0.1 }
-      ).observe(stage);
-    } else {
-      seen = true;
-      kick();
-    }
-
-    // filet de sécurité : si l'observateur ne se déclenche pas, le défilement relance la rotation
-    window.addEventListener(
-      "scroll",
-      function () {
-        if (raf || !canSpin()) return;
-        var box = stage.getBoundingClientRect();
-        if (box.top < window.innerHeight && box.bottom > 0) {
-          seen = true;
-          kick();
-        }
-      },
-      { passive: true }
-    );
+    window.addEventListener("resize", radiusFor, { passive: true });
 
     var prev = document.getElementById("lab-prev");
     var next = document.getElementById("lab-next");
 
     if (prev) {
       prev.addEventListener("click", function () {
-        aim += step;
-        kick();
+        turn += step;
+        paintTurn();
       });
     }
 
     if (next) {
       next.addEventListener("click", function () {
-        aim -= step;
-        kick();
+        turn -= step;
+        paintTurn();
       });
     }
 
@@ -211,38 +148,27 @@
       if (event.button !== undefined && event.button !== 0) return;
       held = true;
       dragged = 0;
-      lastDx = 0;
-      cast = 0;
       grabX = event.clientX;
-      grabAngle = aim;
-      kick();
+      grabTurn = turn;
+      if (spinBox) spinBox.classList.add("is-held");
     });
 
     stage.addEventListener("pointermove", function (event) {
       if (!held) return;
       var dx = event.clientX - grabX;
       dragged = Math.max(dragged, Math.abs(dx));
-      aim = grabAngle + dx * 0.28;
-      cast = (dx - lastDx) * 0.28;
-      lastDx = dx;
-      angle = aim;
-      paint();
-      kick();
+      turn = grabTurn + dx * 0.3;
+      paintTurn();
     });
 
     var release = function () {
       if (!held) return;
       held = false;
-      cast = Math.max(-9, Math.min(9, cast));
-      kick();
+      if (spinBox) spinBox.classList.remove("is-held");
     };
 
     window.addEventListener("pointerup", release);
     window.addEventListener("pointercancel", release);
-
-    document.addEventListener("visibilitychange", function () {
-      if (!document.hidden) kick();
-    });
 
     stage.addEventListener(
       "click",
@@ -257,96 +183,139 @@
     );
   }
 
-  /* ----------------------------- cursor ----------------------------- */
+  /* ------------------- curseur : carte à gratter -------------------- */
 
-  var dot = document.querySelector(".cursor-dot");
-  var cursorRing = document.querySelector(".cursor-ring");
+  if (fine.matches && !still.matches && document.body) {
+    var scratch = document.createElement("canvas");
+    scratch.className = "scratch";
+    scratch.setAttribute("aria-hidden", "true");
+    document.body.appendChild(scratch);
 
-  if (dot && cursorRing && fine.matches && !still.matches) {
-  var pointerX = window.innerWidth / 2;
-  var pointerY = window.innerHeight / 2;
-  var ringX = pointerX;
-  var ringY = pointerY;
-  var started = false;
-  var running = false;
+    var wax = scratch.getContext("2d");
+    var scratchW = window.innerWidth;
+    var scratchH = window.innerHeight;
+    var lastX = 0;
+    var lastY = 0;
+    var travelled = 0;
+    var inked = false;
+    var palette = ["#ff6b35", "#bce0fd", "#1e6091", "#f0f6fc"];
 
-  function lerp(a, b, t) {
-    return a + (b - a) * t;
-  }
+    var sizeScratch = function () {
+      var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      scratchW = window.innerWidth;
+      scratchH = window.innerHeight;
+      var w = Math.max(1, Math.round(scratchW * dpr));
+      var h = Math.max(1, Math.round(scratchH * dpr));
+      if (scratch.width === w && scratch.height === h) return;
 
-  function frame() {
-    ringX = lerp(ringX, pointerX, 0.18);
-    ringY = lerp(ringY, pointerY, 0.18);
+      // la griffure déjà faite est recopiée : elle survit au redimensionnement
+      var kept = null;
+      if (scratch.width > 1 && scratch.height > 1) {
+        kept = document.createElement("canvas");
+        kept.width = scratch.width;
+        kept.height = scratch.height;
+        kept.getContext("2d").drawImage(scratch, 0, 0);
+      }
 
-    dot.style.transform = "translate3d(" + pointerX + "px," + pointerY + "px,0)";
-    cursorRing.style.transform = "translate3d(" + ringX.toFixed(2) + "px," + ringY.toFixed(2) + "px,0)";
+      scratch.width = w;
+      scratch.height = h;
 
-    if (Math.abs(pointerX - ringX) < 0.1 && Math.abs(pointerY - ringY) < 0.1) {
-      running = false;
-      return;
-    }
-    requestAnimationFrame(frame);
-  }
+      if (kept) wax.drawImage(kept, 0, 0, w, h);
+      wax.setTransform(dpr, 0, 0, dpr, 0, 0);
+      wax.lineCap = "round";
+      wax.lineJoin = "round";
+    };
 
-  function wake() {
-    if (!running) {
-      running = true;
-      requestAnimationFrame(frame);
-    }
-  }
+    // le trait s'empile sans jamais s'effacer : la trace reste pour la session
+    var scratchTo = function (x, y) {
+      var dx = x - lastX;
+      var dy = y - lastY;
+      var dist = Math.sqrt(dx * dx + dy * dy);
 
-  function onMove(event) {
-    pointerX = event.clientX;
-    pointerY = event.clientY;
+      if (dist > 260) {
+        lastX = x;
+        lastY = y;
+        return;
+      }
 
-    if (!started) {
-      started = true;
-      ringX = pointerX;
-      ringY = pointerY;
-      doc.classList.add("cursor-live");
-      dot.style.transform = "translate3d(" + pointerX + "px," + pointerY + "px,0)";
-      cursorRing.style.transform = "translate3d(" + ringX + "px," + ringY + "px,0)";
-    }
+      travelled += dist;
+      var tone = palette[Math.floor(travelled / 620) % palette.length];
 
-    doc.classList.remove("cursor-idle");
-    clearTimeout(onMove.idle);
-    onMove.idle = setTimeout(function () {
-      doc.classList.add("cursor-idle");
-    }, 1600);
+      wax.globalCompositeOperation = "lighter";
 
-    wake();
-  }
+      wax.globalAlpha = 0.075;
+      wax.strokeStyle = tone;
+      wax.lineWidth = 28 + Math.sin(travelled * 0.015) * 6;
+      wax.beginPath();
+      wax.moveTo(lastX, lastY);
+      wax.lineTo(x, y);
+      wax.stroke();
 
-  function setHot(node) {
-    var target = node && node.closest ? node.closest("a, button, summary, .card, .case-media") : null;
-    cursorRing.classList.toggle("is-hot", Boolean(target));
-  }
+      // le fil clair au centre du sillon
+      wax.globalAlpha = 0.1;
+      wax.strokeStyle = "#f0f6fc";
+      wax.lineWidth = 2;
+      wax.beginPath();
+      wax.moveTo(lastX, lastY);
+      wax.lineTo(x, y);
+      wax.stroke();
 
-  document.addEventListener("mousemove", onMove, { passive: true });
+      wax.globalAlpha = 0.11;
+      wax.strokeStyle = "#bce0fd";
+      wax.lineWidth = 7;
+      wax.beginPath();
+      wax.moveTo(lastX - 7, lastY + 5);
+      wax.lineTo(x - 7, y + 5);
+      wax.stroke();
 
-  document.addEventListener("mouseover", function (event) {
-    setHot(event.target);
-  });
+      wax.globalAlpha = 0.08;
+      wax.strokeStyle = "#ff6b35";
+      wax.lineWidth = 3;
+      wax.beginPath();
+      wax.moveTo(lastX + 8, lastY - 4);
+      wax.lineTo(x + 8, y - 4);
+      wax.stroke();
 
-  document.addEventListener("mousedown", function () {
-    dot.style.width = "10px";
-    dot.style.height = "10px";
-    dot.style.margin = "-5px 0 0 -5px";
-  });
+      if (dist > 1.2) {
+        wax.globalAlpha = 0.55;
+        for (var f = 0; f < 2; f++) {
+          var around = Math.random() * Math.PI * 2;
+          var reach = 6 + Math.random() * 16;
+          wax.fillStyle = Math.random() > 0.45 ? "#f0f6fc" : "#ff6b35";
+          wax.fillRect(x + Math.cos(around) * reach, y + Math.sin(around) * reach, 1.6, 1.6);
+        }
+      }
 
-  document.addEventListener("mouseup", function () {
-    dot.style.width = "";
-    dot.style.height = "";
-    dot.style.margin = "";
-  });
+      wax.globalAlpha = 1;
+      wax.globalCompositeOperation = "source-over";
+      lastX = x;
+      lastY = y;
+    };
 
-  document.addEventListener("mouseleave", function () {
-    doc.classList.remove("cursor-live");
-  });
+    sizeScratch();
+    window.addEventListener("resize", sizeScratch, { passive: true });
 
-  window.addEventListener("blur", function () {
-    doc.classList.remove("cursor-live");
-  });
+    document.addEventListener(
+      "pointermove",
+      function (event) {
+        if (event.pointerType && event.pointerType !== "mouse" && event.pointerType !== "pen") return;
+
+        if (!inked) {
+          inked = true;
+          lastX = event.clientX;
+          lastY = event.clientY;
+          doc.classList.add("scratch-live");
+          return;
+        }
+
+        scratchTo(event.clientX, event.clientY);
+      },
+      { passive: true }
+    );
+
+    window.addEventListener("blur", function () {
+      inked = false;
+    });
   }
 
   /* --------- portrait : nappe liquide qui révèle l'original ------- */
@@ -558,50 +527,75 @@
     window.addEventListener("resize", readStats, { passive: true });
   }
 
-  /* --------------------- pincement de la page ---------------------- */
+  /* ------------------ pincement : élastique sur la page -------------- */
 
   var pinchMain = document.getElementById("main") || document.querySelector("main");
   var pinchFoot = document.querySelector(".foot");
 
   if (pinchMain && !still.matches) {
-    var impulse = 0;
-    var squeeze = 0;
+    var pinchNodes = pinchFoot ? [pinchMain, pinchFoot] : [pinchMain];
+    var pinchTops = [];
+    var pinchImpulse = 0;
+    var pinchSqueeze = 0;
     var pinchId = 0;
-    var lastY = window.scrollY;
+    var pinchLast = window.scrollY;
 
-    var paintPinch = function () {
-      if (squeeze < 0.0015) {
-        pinchMain.style.transform = "";
-        if (pinchFoot) pinchFoot.style.transform = "";
-        return;
+    // positions au repos : mesurées hors transformation pour éviter la boucle
+    var pinchMeasure = function () {
+      pinchTops = pinchNodes.map(function (el) {
+        return el.getBoundingClientRect().top + window.scrollY;
+      });
+    };
+
+    var pinchPaint = function () {
+      var on = pinchSqueeze > 0.0015;
+      var tilt = "perspective(340px) rotateX(-" + (pinchSqueeze * 2.6).toFixed(3) + "deg)";
+
+      for (var n = 0; n < pinchNodes.length; n++) {
+        var el = pinchNodes[n];
+        if (!on) {
+          el.style.transform = "";
+          el.style.transformOrigin = "";
+          continue;
+        }
+        // l'axe reste collé au haut de l'écran : le haut garde sa largeur,
+        // le milieu et le bas se resserrent comme une bande élastique
+        el.style.transformOrigin = "50% " + Math.round(window.scrollY - pinchTops[n]) + "px";
+        el.style.transform = tilt;
       }
-      var sx = "scale(" + (1 - squeeze * 0.1).toFixed(4) + ", " + (1 - squeeze * 0.05).toFixed(4) + ")";
-      pinchMain.style.transform = sx;
-      if (pinchFoot) pinchFoot.style.transform = sx;
     };
 
     var pinchFrame = function () {
-      impulse *= 0.9;
-      squeeze += (impulse - squeeze) * 0.28;
-      paintPinch();
+      pinchImpulse *= 0.9;
+      pinchSqueeze += (pinchImpulse - pinchSqueeze) * 0.3;
+      pinchPaint();
 
-      if (squeeze > 0.0015 || impulse > 0.0015) {
+      if (pinchSqueeze > 0.0015 || pinchImpulse > 0.0015) {
         pinchId = requestAnimationFrame(pinchFrame);
       } else {
-        impulse = 0;
-        squeeze = 0;
-        paintPinch();
+        pinchImpulse = 0;
+        pinchSqueeze = 0;
+        pinchPaint();
         pinchId = 0;
       }
     };
+
+    pinchMeasure();
+    window.addEventListener("load", pinchMeasure);
+    window.addEventListener(
+      "resize",
+      function () {
+        if (pinchSqueeze < 0.0015) pinchMeasure();
+      },
+      { passive: true }
+    );
 
     window.addEventListener(
       "scroll",
       function () {
         var y = window.scrollY;
-        var delta = Math.abs(y - lastY);
-        lastY = y;
-        impulse = Math.min(1, impulse + delta / 55);
+        pinchImpulse = Math.min(1, pinchImpulse + Math.abs(y - pinchLast) / 70);
+        pinchLast = y;
         if (!pinchId) pinchId = requestAnimationFrame(pinchFrame);
       },
       { passive: true }

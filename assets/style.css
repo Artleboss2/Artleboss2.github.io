@@ -203,16 +203,15 @@ ol {
 }
 
 .mono {
-  display: grid;
-  place-items: center;
+  display: block;
+  flex: none;
   width: 1.75rem;
   height: 1.75rem;
   border-radius: 50%;
-  background: var(--ink);
-  color: var(--paper);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  background: var(--navy);
+  object-fit: cover;
+  object-position: 50% 22%;
+  box-shadow: 0 0 0 1px rgba(188, 224, 253, 0.35), 0 0 16px rgba(255, 107, 53, 0.22);
 }
 
 .brand-name {
@@ -1386,58 +1385,28 @@ code {
 
 /* ---------------------------------- cursor ------------------------- */
 
-.cursor-dot,
-.cursor-ring {
+/* carte à gratter : la trace colorée reste sur l'écran pour la session */
+.scratch {
   position: fixed;
-  left: 0;
-  top: 0;
-  z-index: 9999;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 9998;
   pointer-events: none;
-  border-radius: 50%;
-  mix-blend-mode: difference;
   opacity: 0;
-  will-change: transform;
 }
 
-.cursor-dot {
-  width: 6px;
-  height: 6px;
-  margin: -3px 0 0 -3px;
-  background: #ffffff;
-  transition: opacity 0.25s ease;
+html.scratch-live .scratch {
+  opacity: 0.92;
 }
 
-.cursor-ring {
-  width: 34px;
-  height: 34px;
-  margin: -17px 0 0 -17px;
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  transition: width 0.28s var(--ease), height 0.28s var(--ease), margin 0.28s var(--ease),
-    opacity 0.25s ease, background-color 0.28s ease, border-color 0.28s ease;
-}
-
-html.cursor-live .cursor-dot,
-html.cursor-live .cursor-ring {
-  opacity: 1;
-}
-
-html.cursor-live.cursor-idle .cursor-ring {
-  opacity: 0.45;
-}
-
-.cursor-ring.is-hot {
-  width: 58px;
-  height: 58px;
-  margin: -29px 0 0 -29px;
-  background: rgba(255, 255, 255, 0.22);
-  border-color: transparent;
-}
-
-html.cursor-live,
-html.cursor-live a,
-html.cursor-live button,
-html.cursor-live summary,
-html.cursor-live .card {
+html.scratch-live,
+html.scratch-live a,
+html.scratch-live button,
+html.scratch-live summary,
+html.scratch-live input,
+html.scratch-live textarea,
+html.scratch-live .card {
   cursor: none;
 }
 
@@ -1479,8 +1448,7 @@ html.cursor-live .card {
   .ticker-track {
     animation: none;
   }
-  .cursor-dot,
-  .cursor-ring {
+  .scratch {
     display: none;
   }
 }
@@ -1680,14 +1648,42 @@ h3,
   touch-action: pan-y;
 }
 
-.lab-ring {
-  --step: 24deg;
-  --radius: 34rem;
+.lab-spin {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
-  transform: rotateX(-8deg) rotateY(0deg);
+  transform: rotateY(0deg);
+  animation: lab-turn 64s linear infinite;
   will-change: transform;
+}
+
+.lab-spin.is-held {
+  animation-play-state: paused;
+}
+
+@keyframes lab-turn {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(360deg);
+  }
+}
+
+.lab-ring {
+  --step: 24deg;
+  --radius: 34rem;
+  --turn: 0deg;
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(-8deg) rotateY(var(--turn));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab-spin {
+    animation: none;
+  }
 }
 
 .lab-card {
@@ -2068,7 +2064,7 @@ code {
 }
 
 .lab-card .kicker {
-  color: var(--coral);
+  color: var(--kicker, var(--coral));
   opacity: 1;
 }
 
@@ -2087,9 +2083,6 @@ code {
   color: var(--ice);
 }
 
-.cursor-ring {
-  border-color: rgba(240, 246, 252, 0.9);
-}
 
 /* ------------------------- titres stickers ------------------------ */
 
