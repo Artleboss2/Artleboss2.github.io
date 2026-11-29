@@ -46,7 +46,24 @@
 
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
 
-  --sans: "Satoshi", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --sans: "Allo", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  /* Palette vive, reprise des vignettes Allo : aplats francs, texte lisible. */
+  --pink: #ff2f6d;
+  --pink-deep: #b8003c;
+  --sun: #ffd21e;
+  --mint: #00dcae;
+  --grape: #7a3cff;
+  --sky: #2d93fc;
+  --cream: #fff4d8;
+}
+
+@font-face {
+  font-family: "Allo";
+  src: url("/assets/fonts/allo-variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
 }
 
 *,
@@ -91,8 +108,8 @@ h2,
 h3,
 h4 {
   margin: 0;
-  font-weight: 550;
-  letter-spacing: -0.035em;
+  font-weight: 700;
+  letter-spacing: -0.03em;
   line-height: 1.02;
   text-wrap: balance;
 }
@@ -1459,4 +1476,375 @@ html.cursor-live .card {
   .cursor-ring {
     display: none;
   }
+}
+
+/* ==================================================================
+   Couche couleur — Allo, aplats francs, carrousel du laboratoire.
+   Tout est fait de transformations composées et d'opacité : rien qui
+   repeigne la page à chaque image, pour tenir sur un ThinkPad 2015.
+================================================================== */
+
+h1,
+h2,
+h3,
+.contact h2,
+.case-hero h1 {
+  font-variation-settings: "opsz" 32;
+}
+
+.brand .mono {
+  background: conic-gradient(from 210deg, var(--pink), var(--grape), var(--sky), var(--mint), var(--sun), var(--pink));
+  color: #fff;
+  font-weight: 700;
+}
+
+.eyebrow.pink::before {
+  background: var(--pink);
+}
+
+/* ---------------------------------- hero --------------------------- */
+
+.hero {
+  isolation: isolate;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero {
+    animation: unveil 1s var(--ease) both;
+  }
+}
+
+@keyframes unveil {
+  from {
+    clip-path: inset(46% 0 46% 0);
+    opacity: 0.5;
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+}
+
+/* Flaque de couleur qui suit le pointeur : deux disques de dégradé
+   déplacés par transform, donc rendus par le compositeur. */
+.hero-liquid {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hero-liquid i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 30rem;
+  height: 30rem;
+  margin: -15rem 0 0 -15rem;
+  border-radius: 50%;
+  will-change: transform;
+  opacity: 0.75;
+}
+
+.hero-liquid .blob-1 {
+  background: radial-gradient(circle at 50% 50%, rgba(255, 47, 109, 0.5), rgba(255, 47, 109, 0) 68%);
+}
+
+.hero-liquid .blob-2 {
+  width: 22rem;
+  height: 22rem;
+  margin: -11rem 0 0 -11rem;
+  background: radial-gradient(circle at 50% 50%, rgba(45, 147, 252, 0.45), rgba(45, 147, 252, 0) 68%);
+  opacity: 0.6;
+}
+
+.hero-liquid .blob-3 {
+  width: 16rem;
+  height: 16rem;
+  margin: -8rem 0 0 -8rem;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 210, 30, 0.55), rgba(255, 210, 30, 0) 70%);
+  opacity: 0.55;
+}
+
+.hero > :not(.hero-liquid) {
+  z-index: 1;
+}
+
+.hero h1 em {
+  background: linear-gradient(96deg, var(--pink), var(--grape) 55%, var(--sky) 96%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ---------------------------------- chiffres ----------------------- */
+
+.stat:nth-child(1) {
+  background: linear-gradient(180deg, #fffdf7, #fff6e0);
+}
+.stat:nth-child(2) {
+  background: linear-gradient(180deg, #fdfcff, #eef2ff);
+}
+.stat:nth-child(3) {
+  background: linear-gradient(180deg, #fffdfd, #fff0f3);
+}
+
+.stat .value {
+  font-weight: 700;
+}
+
+.stat::after {
+  height: 3px;
+}
+
+.stat:nth-child(1)::after {
+  background: var(--sun);
+}
+.stat:nth-child(2)::after {
+  background: var(--sky);
+}
+.stat:nth-child(3)::after {
+  background: var(--pink);
+}
+
+/* ---------------------------------- projets ------------------------ */
+
+.case-media {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  background: radial-gradient(120% 110% at 26% 8%, var(--glow, #fff), transparent 62%), var(--tint, var(--paper-alt));
+}
+
+.case:nth-child(1) .case-media {
+  --tint: #f8e4bf;
+  --glow: #ffedc7;
+}
+.case:nth-child(2) .case-media {
+  --tint: #dbe4ff;
+  --glow: #eef2ff;
+}
+.case:nth-child(3) .case-media {
+  --tint: #ffe0e8;
+  --glow: #fff0d6;
+}
+
+.case-media img.logo {
+  width: clamp(8rem, 30%, 11rem);
+  height: auto;
+  object-fit: contain;
+  border-radius: 24%;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 26px 50px -22px rgba(20, 12, 0, 0.5), 0 2px 0 rgba(255, 255, 255, 0.7);
+  transform: rotate(-4deg);
+  transition: transform 0.7s var(--ease), box-shadow 0.5s var(--ease);
+}
+
+.case-media:hover img.logo {
+  transform: rotate(0deg) scale(1.045);
+  filter: none;
+}
+
+.case-media .wordmark {
+  position: absolute;
+  left: 1.1rem;
+  bottom: 0.9rem;
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(0, 0, 0, 0.42);
+}
+
+/* ---------------------------------- laboratoire -------------------- */
+
+.lab {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--paper), #fff8ea 60%, var(--paper));
+}
+
+.lab-stage {
+  position: relative;
+  height: clamp(300px, 34vw, 400px);
+  margin-top: 0.5rem;
+  perspective: 1250px;
+  perspective-origin: 50% 42%;
+  touch-action: pan-y;
+}
+
+.lab-ring {
+  --step: 24deg;
+  --radius: 34rem;
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(-8deg) rotateY(0deg);
+  will-change: transform;
+}
+
+.lab-card {
+  --w: 15rem;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--w);
+  height: 11.5rem;
+  margin: -5.75rem 0 0 calc(var(--w) / -2);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1.05rem 1.15rem;
+  border-radius: 1.3rem;
+  background: var(--tint, #fff);
+  color: var(--fg, var(--ink));
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 30px 50px -30px rgba(18, 12, 8, 0.55), 0 1px 0 rgba(255, 255, 255, 0.6) inset;
+  transform: rotateY(calc(var(--i) * var(--step))) translateZ(var(--radius));
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+}
+
+.lab-card .kicker {
+  font-size: 0.625rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.62;
+}
+
+.lab-card strong {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.lab-card .lab-desc {
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  opacity: 0.78;
+}
+
+.lab-card .lab-go {
+  margin-top: auto;
+  font-size: 0.75rem;
+  font-weight: 600;
+  opacity: 0.8;
+}
+
+.lab-card::after {
+  content: "";
+  position: absolute;
+  right: -1.5rem;
+  top: -1.5rem;
+  width: 5rem;
+  height: 5rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.lab-card:hover {
+  box-shadow: 0 34px 60px -28px rgba(18, 12, 8, 0.7), 0 1px 0 rgba(255, 255, 255, 0.6) inset;
+}
+
+.lab-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  margin-top: 1.75rem;
+}
+
+.lab-btn {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+  transition: transform 0.25s var(--ease), background-color 0.2s ease;
+}
+
+.lab-btn:hover {
+  transform: translateY(-2px);
+  background: var(--cream);
+}
+
+.lab-hint {
+  margin-left: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--ink-3);
+}
+
+@media (max-width: 820px) {
+  .lab {
+    background: var(--paper);
+  }
+  .lab-stage {
+    height: auto;
+    perspective: none;
+    margin-top: 1.5rem;
+  }
+  .lab-ring {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7rem;
+    transform: none !important;
+  }
+  .lab-card {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    transform: none;
+    box-shadow: var(--shadow-sm);
+  }
+  .lab-controls {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .lab-ring {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero {
+    animation: none;
+  }
+  .hero-liquid {
+    display: none;
+  }
+}
+
+/* ---------------------------------- contact ------------------------ */
+
+.contact .mail {
+  background: linear-gradient(120deg, var(--pink), var(--grape) 55%, var(--sky));
+  color: #fff;
+}
+
+.contact .mail:hover {
+  filter: saturate(1.1) brightness(1.04);
+}
+
+.foot {
+  background: linear-gradient(180deg, var(--paper-alt), #fff4e0);
+}
+
+.case-logo {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 26%;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 12px 24px -12px rgba(20, 12, 0, 0.45);
+  margin-bottom: 1.1rem;
 }
