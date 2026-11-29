@@ -24,8 +24,10 @@ sitemap.xml         plan du site, versions fr et en
 
 Les anciennes pages du dépôt (AI, ASCII, MUSIC, UI, ZYNIT, etc.) restent en ligne et sont
 réunies dans la section « Laboratoire » de l'accueil. Ce sont des applications autonomes : elles
-gardent leur propre mise en page et ne reçoivent que `assets/lab.css`, une capsule discrète qui
-ramène au portfolio.
+gardent leur propre mise en page, mais reçoivent toutes `assets/lab.css` — palette du site,
+typographie Allo, contrôles et capsule de retour. Un script de trois lignes lit la couleur de fond
+d'origine et pose `lab-dark` ou `lab-light` : les pages claires gardent leur lisibilité, les autres
+passent au bleu nuit.
 
 ## Thème
 
@@ -44,7 +46,11 @@ le site en un seul fichier variable.
   quand le pointeur quitte le portrait ou que la section sort de l'écran.
 - **Pincement au défilement** : les visuels de projet et les cartes se compriment pendant le scroll
   (`scale`), puis reprennent leur taille dès que le défilement s'arrête.
-- **Carrousel du laboratoire** : cylindre 3D en `transform`, rotation automatique coupée au survol.
+- **Carrousel du laboratoire** : cylindre 3D en `transform`. Il tourne en continu, survol compris ;
+  on peut l'attraper et le lancer dans les deux sens, l'élan retombe puis la rotation reprend.
+  Les flèches sont au-dessus des cartes et les cartes restent cliquables (pas de capture du pointeur).
+- **Chiffres animés** : les trois mesures du hero passent de l'ancienne valeur à la nouvelle quand
+  elles entrent à l'écran, avec une jauge qui se rétracte.
 
 Aucune de ces animations ne touche la mise en page : uniquement `transform`, `opacity` et du dessin
 sur canvas. Elles se désactivent toutes avec `prefers-reduced-motion`.
